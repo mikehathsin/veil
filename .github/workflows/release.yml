@@ -50,9 +50,9 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
         run: |
           $tag = if ($env:EVENT_NAME -eq "workflow_dispatch") { $env:INPUT_TAG } else { $env:REF_NAME }
-          $shaLine = Get-Content dist/SHA256SUMS.txt -Raw
-          @"
-          ## Veil $tag
+          $shaLine = (Get-Content dist/SHA256SUMS.txt -Raw).Trim()
+          $notes = @'
+          ## Veil __TAG__
 
           Ultra-lightweight standalone Windows 10/11 live wallpaper engine built in Rust (`IMFSourceReader` NV12 -> `ID3D11VideoProcessor` -> `DirectComposition` + Windows 11 Raised Desktop).
 
@@ -64,13 +64,14 @@ jobs:
              ```
              Expected (`SHA256SUMS.txt`):
              ```
-             $($shaLine.Trim())
+             __SHA256__
              ```
           3. Double-click `veil.exe` and pick any local `.mp4` / `.mkv` / `.mov` / `.wmv` file (or pass the path as a CLI argument).
           4. Right-click the emerald ring icon in the system tray for Fit Mode, Auto-Pause, Monitor, Battery pause, and Start with Windows.
 
           > **Note on Windows SmartScreen:** `veil.exe` is compiled cleanly on GitHub Actions from this public repo and statically links the MSVC CRT (`+crt-static` — zero external DLL dependencies), but it is not Authenticode-signed, so SmartScreen may ask for confirmation on first run ("More info -> Run anyway").
-          "@ | Set-Content -Path dist/RELEASE_NOTES.md -Encoding utf8
+          '@.Replace('__TAG__', $tag).Replace('__SHA256__', $shaLine)
+          $notes | Set-Content -Path dist/RELEASE_NOTES.md -Encoding utf8
 
           gh release create $tag dist/veil.exe dist/SHA256SUMS.txt `
             --title "Veil $tag" `
