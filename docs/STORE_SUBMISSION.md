@@ -49,7 +49,8 @@ Every tagged release (`v*`) in `.github/workflows/release.yml` automatically bui
 
 - **Search terms:** `live wallpaper`, `video wallpaper`, `4k wallpaper`, `lightweight wallpaper`, `animated wallpaper`, `rust`, `desktop background`
 
-- **Support / Privacy Policy URL:** `https://veil.miguelpadrino.com`
+- **Support URL:** `https://veil.miguelpadrino.com`
+- **Privacy Policy URL:** `https://veil.miguelpadrino.com/privacy`
 
 ### `runFullTrust` Capability Justification
 
