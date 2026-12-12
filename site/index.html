@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veil — 4.27 MB behind your desktop</title>
+  <meta name="description" content="Ultra-lightweight native Windows 10 and 11 live wallpaper engine built in Rust. Hardware NVDEC decode, DirectComposition swapchain, and 3-second paused hibernation.">
+  <meta property="og:title" content="Veil — 4.27 MB behind your desktop">
+  <meta property="og:description" content="Hardware-decoded 4K live wallpapers for Windows in a 454 KB standalone Rust executable that drops to 4.27 MB RAM and 0% GPU when hidden.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://veil.miguelpadrino.com">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Veil home">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" fill="#0D1B22"/>
+          <circle cx="16" cy="16" r="11.2" stroke="#10B981" stroke-width="3.5"/>
+        </svg>
+        <span class="brand-name">veil</span>
+        <span class="brand-version">v0.1.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#tradeoffs">Trade-offs</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>4.27 MB behind your desktop.</h1>
+          <p class="hero-lead">
+            Veil plays hardware-decoded 4K video wallpapers on Windows 10 and 11 from a standalone 454 KB Rust executable. The moment a maximized window covers your screen, it releases the decoder and trims itself down to near-zero memory and 0% GPU.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">Download veil.exe (454 KB)</a>
+            <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
+            <a class="btn btn-ghost" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">View source</a>
+          </div>
+
+          <div class="digest-bar" aria-label="SHA-256 checksum for veil.exe v0.1.0">
+            <span class="digest-label">SHA-256</span>
+            <code id="sha256-value" class="digest-code">23ff20d0a1d608e3e4c6514e8bf27317d8ace4d185f8f3b8c03ef80a3d8a81ea</code>
+            <button type="button" id="copy-sha-btn" class="copy-btn">Copy SHA-256</button>
+          </div>
+
+          <p class="hero-meta">
+            <span>Windows 10 and 11 (x64)</span>
+            <span>Zero external DLLs</span>
+            <span>MIT License</span>
+          </p>
+        </div>
+
+        <div class="hero-stage-wrap">
+          <div class="stage-card">
+            <div class="stage-viewport" id="zstack-stage" data-state="playing">
+              <div class="z-scene" aria-label="Windows 11 Build 26300 Progman compositor layer stack">
+                <div class="z-layer z-workerw">
+                  <span class="z-tag"><code>WorkerW</code> static fallback</span>
+                </div>
+
+                <div class="z-layer z-veil">
+                  <svg class="pond-svg" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="pondGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#0D5C57"/>
+                        <stop offset="55%" stop-color="#0F766E"/>
+                        <stop offset="100%" stop-color="#155E75"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="360" height="210" fill="url(#pondGrad)"/>
+                    <ellipse class="ripple r1" cx="188" cy="112" rx="68" ry="42" stroke="#99F6E4" stroke-opacity="0.32" stroke-width="1.5" fill="none"/>
+                    <ellipse class="ripple r2" cx="188" cy="112" rx="96" ry="58" stroke="#5EEAD4" stroke-opacity="0.18" stroke-width="1.2" fill="none"/>
+                    <circle cx="188" cy="112" r="24" fill="#10B981" fill-opacity="0.82"/>
+                    <path d="M188 112 L208 100 A24 24 0 0 1 206 126 Z" fill="#064E3B" fill-opacity="0.55"/>
+                    <ellipse cx="92" cy="54" rx="22" ry="12" fill="#2DD4BF" fill-opacity="0.22"/>
+                    <ellipse cx="290" cy="162" rx="28" ry="16" fill="#2DD4BF" fill-opacity="0.18"/>
+                  </svg>
+                  <span class="z-tag z-tag-light"><code>VeilWallpaperClass</code> DirectComposition SwapChain</span>
+                </div>
+
+                <div class="z-layer z-defview">
+                  <div class="icon-grid" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="z-tag"><code>SHELLDLL_DefView</code> desktop icons</span>
+                </div>
+
+                <div class="z-layer z-maximized" aria-hidden="true">
+                  <div class="app-chrome">
+                    <span class="app-dot"></span>
+                    <span class="app-dot"></span>
+                    <span class="app-dot"></span>
+                    <span class="app-title">Maximized App Window</span>
+                  </div>
+                  <div class="app-body">
+                    <div class="app-line w-70"></div>
+                    <div class="app-line w-45"></div>
+                    <div class="app-line w-60"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-controls">
+              <div class="segmented" role="group" aria-label="Compositor state">
+                <button type="button" class="seg-btn is-active" data-zstate="playing" aria-pressed="true">Desktop visible</button>
+                <button type="button" class="seg-btn" data-zstate="hibernated" aria-pressed="false">App maximized (3s+)</button>
+              </div>
+              <dl class="readouts" aria-live="polite">
+                <div>
+                  <dt>Working Set</dt>
+                  <dd id="readout-ram">162.7 MB</dd>
+                </div>
+                <div>
+                  <dt>Dedicated VRAM</dt>
+                  <dd id="readout-vram">217.5 MB</dd>
+                </div>
+                <div>
+                  <dt>GPU 3D</dt>
+                  <dd id="readout-gpu">0.71%</dd>
+                </div>
+                <div>
+                  <dt>Decoder</dt>
+                  <dd id="readout-decoder">NVDEC Active</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Measured Benchmarks</h2>
+            <p class="section-sub">
+              4K 24 fps H.264 wallpaper playback and idle behavior compared against Lively Wallpaper 2.7.1.0 with <code>mpv</code> (<code>vo=gpu-next</code>, <code>hwdec=d3d11va</code>).
+            </p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Benchmark scenario">
+            <button type="button" role="tab" class="seg-btn is-active" id="tab-paused" data-bench="paused" aria-selected="true">Paused (Hibernated)</button>
+            <button type="button" role="tab" class="seg-btn" id="tab-playing" data-bench="playing" aria-selected="false">Actively Playing (4K 24fps)</button>
+          </div>
+        </div>
+
+        <div class="bench-layout">
+          <div class="bench-bars" id="bench-rows" aria-live="polite"></div>
+
+          <aside class="env-panel" aria-label="Test environment">
+            <h3>Test Environment</h3>
+            <dl class="env-list">
+              <div><dt>CPU</dt><dd>AMD Ryzen 5 9600X (6C / 12T)</dd></div>
+              <div><dt>GPU</dt><dd>NVIDIA GeForce RTX 5070 (32.0.16.2147)</dd></div>
+              <div><dt>RAM</dt><dd>32 GB</dd></div>
+              <div><dt>Display</dt><dd>2560x1440 @ 179 Hz (125% DPI)</dd></div>
+              <div><dt>OS</dt><dd>Windows 11 Pro Build 26300</dd></div>
+              <div><dt>Workload</dt><dd>4K 3840x2160 @ 24 fps H.264 MP4 (127.4 MB, ~46 Mbps)</dd></div>
+              <div><dt>Cold start</dt><dd>239 ms to first GPU frame</dd></div>
+            </dl>
+            <p class="env-note">
+              Measured via Windows <code>\GPU Engine(*)</code>, <code>\GPU Process Memory(*)</code>, and 12-core <code>TotalProcessorTime</code> counters. Raw JSON reports in <a href="https://github.com/mikehathsin/veil/tree/main/benchmarks" target="_blank" rel="noopener noreferrer">benchmarks/</a>.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Zero-Copy Architecture</h2>
+            <p class="section-sub">
+              Frames stay inside GPU memory from NVDEC decode through DirectComposition presentation, with zero pixel readback and zero idle polling.
+            </p>
+          </div>
+        </div>
+
+        <ol class="pipeline-grid">
+          <li class="pipe-step">
+            <span class="pipe-num">1</span>
+            <h3><code>IMFSourceReader</code> (NV12)</h3>
+            <p>
+              Hardware NVDEC decodes directly into GPU <code>NV12</code> textures via <code>MF_SOURCE_READER_D3D_MANAGER</code>. Audio streams are disabled at the reader level.
+            </p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num">2</span>
+            <h3><code>ID3D11VideoProcessor</code></h3>
+            <p>
+              Fixed-function GPU hardware handles BT.709-to-RGB full-range color conversion and <code>Cover</code>, <code>Contain</code>, or <code>Fill</code> aspect scaling with zero 3D shader compilation.
+            </p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num">3</span>
+            <h3><code>DirectComposition</code> SwapChain</h3>
+            <p>
+              Blits into a 2-buffer <code>DXGI_SWAP_EFFECT_FLIP_DISCARD</code> swapchain bound to <code>IDCompositionVisual</code> inside Windows 11 Raised <code>Progman</code> (with classic <code>WorkerW</code> fallback).
+            </p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num">4</span>
+            <h3>Event-Driven Hibernation</h3>
+            <p>
+              <code>SetWinEventHook</code>, session lock, and display power events trigger pause with zero timers. After 3s paused, Veil drops the decoder, trims VRAM via <code>IDXGIDevice3::Trim()</code>, and trims working-set RAM while keeping the last frame on screen.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="tradeoffs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Honest Trade-offs</h2>
+            <p class="section-sub">
+              Veil trades general-purpose web and shader extensibility for minimal system overhead.
+            </p>
+          </div>
+        </div>
+
+        <div class="tradeoff-split">
+          <div class="tradeoff-col">
+            <h3>What you gain</h3>
+            <ul class="clean-list">
+              <li>
+                <strong>4.27 MB idle footprint</strong>
+                <span>Working Set drops 95.9x and VRAM drops 9.3x whenever you work in maximized windows.</span>
+              </li>
+              <li>
+                <strong>Single 454 KB static executable</strong>
+                <span>Built with <code>+crt-static</code>: no installer, no .NET runtime, no <code>VCRUNTIME140.dll</code>, no sidecar processes.</span>
+              </li>
+              <li>
+                <strong>239 ms cold start to first frame</strong>
+                <span>Half the GPU 3D engine usage of shader-based players while actively playing 4K video.</span>
+              </li>
+              <li>
+                <strong>Zero idle polling and Explorer recovery</strong>
+                <span>Event-driven hooks wake only on window/session transitions and automatically reattach if <code>explorer.exe</code> restarts.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="tradeoff-col tradeoff-col-right">
+            <h3>What you trade off</h3>
+            <ul class="clean-list">
+              <li>
+                <strong>Local video files only</strong>
+                <span>No WebGL, HTML, Unity apps, GLSL shaders, or live YouTube streams — Lively and Wallpaper Engine cover those.</span>
+              </li>
+              <li>
+                <strong>Muted by design</strong>
+                <span>Audio streams are skipped during demuxing; there is no desktop audio visualizer or volume mixer.</span>
+              </li>
+              <li>
+                <strong>OS Media Foundation codecs</strong>
+                <span>Relies on Windows hardware/store codecs (H.264, HEVC, AV1, VP9) rather than bundling FFmpeg software decoders.</span>
+              </li>
+              <li>
+                <strong>~150–250 ms wake latency</strong>
+                <span>Resuming after 3+ seconds of hibernation reopens <code>IMFSourceReader</code> and seeks back to your saved timestamp.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Quick Start and CLI</h2>
+            <p class="section-sub">
+              Download the standalone binary, verify its digest, and pick any local video file.
+            </p>
+          </div>
+        </div>
+
+        <div class="qs-grid">
+          <div class="qs-steps">
+            <ol class="step-list">
+              <li>
+                <strong>1. Download <code>veil.exe</code></strong>
+                <p>Grab the 454 KB executable from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.</p>
+              </li>
+              <li>
+                <strong>2. Verify SHA-256 (optional)</strong>
+                <div class="cmd-box">
+                  <code id="ps-verify-cmd">(Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()</code>
+                  <button type="button" id="copy-cmd-btn" class="copy-btn">Copy</button>
+                </div>
+              </li>
+              <li>
+                <strong>3. Launch and choose a video</strong>
+                <p>Double-click <code>veil.exe</code> to open the file picker automatically, or right-click the emerald ring in the system tray for Fit Mode, Auto-Pause, Monitor, Battery pause, and Start with Windows.</p>
+              </li>
+            </ol>
+
+            <div class="smartscreen-note">
+              <strong>Note on Windows SmartScreen</strong>
+              <p><code>veil.exe</code> is compiled cleanly on GitHub Actions from public source, but it is not Authenticode-signed. Windows SmartScreen may ask you to click <em>More info</em> and <em>Run anyway</em> on first launch.</p>
+            </div>
+          </div>
+
+          <div class="cli-panel">
+            <h3>CLI Flags</h3>
+            <table class="cli-table">
+              <thead>
+                <tr>
+                  <th>Flag</th>
+                  <th>Options and default</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>[VIDEO_PATH]</code></td>
+                  <td>Optional path to <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, <code>.wmv</code></td>
+                </tr>
+                <tr>
+                  <td><code>--fit</code></td>
+                  <td><code>cover</code> (default), <code>contain</code>, <code>fill</code></td>
+                </tr>
+                <tr>
+                  <td><code>--pause-mode</code></td>
+                  <td><code>maximized</code> (default), <code>fullscreen</code>, <code>never</code></td>
+                </tr>
+                <tr>
+                  <td><code>--pause-on-battery</code></td>
+                  <td><code>true</code> (default), <code>false</code></td>
+                </tr>
+                <tr>
+                  <td><code>--gpu</code></td>
+                  <td><code>default</code>, <code>low-power</code>, <code>high-perf</code></td>
+                </tr>
+                <tr>
+                  <td><code>--monitor</code></td>
+                  <td>Zero-based monitor index (<code>0</code> primary)</td>
+                </tr>
+                <tr>
+                  <td><code>--console</code></td>
+                  <td>Mirror runtime logs to parent terminal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>Veil v0.1.0</span>
+        <span>MIT License</span>
+        <span>Built by <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">Miguel Padrino</a></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/mikehathsin/veil/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/mikehathsin/veil/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

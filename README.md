@@ -2,6 +2,8 @@
 
 Ultra-lightweight, zero-copy live wallpaper engine for Windows 11 (24H2/25H2 Raised Desktop) and Windows 10, built in Rust directly on Win32, Media Foundation, Direct3D 11 Video Processor, and DirectComposition.
 
+**Website:** https://veil.miguelpadrino.com
+
 ## Architecture
 
 ```
