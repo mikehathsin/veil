@@ -5,9 +5,11 @@ use crate::log_warn;
 use std::path::PathBuf;
 use windows::core::{w, HSTRING, PCWSTR, PWSTR};
 use windows::ApplicationModel::{StartupTask, StartupTaskState};
-use windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, HWND, LPARAM, POINT, WPARAM};
-use windows::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject, HBITMAP};
+use windows::Win32::Foundation::{
+    ERROR_INSUFFICIENT_BUFFER, HINSTANCE, HWND, LPARAM, POINT, WPARAM,
+};
 use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::{
     RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW, RegSetValueExW, HKEY,
     HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE, REG_SZ,
@@ -21,9 +23,10 @@ use windows::Win32::UI::Shell::{
     NIM_DELETE, NIM_MODIFY, NIM_SETVERSION, NOTIFYICONDATAW, NOTIFYICON_VERSION_4,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreateIconIndirect, CreatePopupMenu, DestroyIcon, DestroyMenu, GetCursorPos,
-    SetForegroundWindow, TrackPopupMenuEx, HICON, ICONINFO, MF_CHECKED, MF_GRAYED, MF_POPUP,
-    MF_SEPARATOR, MF_STRING, MF_UNCHECKED, PostMessageW, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
+    AppendMenuW, CreatePopupMenu, DestroyIcon, DestroyMenu, GetCursorPos, GetSystemMetrics,
+    LoadIconW, LoadImageW, PostMessageW, SetForegroundWindow, TrackPopupMenuEx, HICON,
+    IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, MF_CHECKED, MF_GRAYED, MF_POPUP, MF_SEPARATOR,
+    MF_STRING, MF_UNCHECKED, SM_CXSMICON, SM_CYSMICON, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
     TPM_RIGHTBUTTON, WM_APP, WM_NULL,
 };
 
@@ -55,61 +58,29 @@ pub enum AutostartOutcome {
     DisabledByPolicy,
 }
 
+/// Loads the embedded PE icon resource (`ID = 1`, generated from `assets/veil.ico`)
+/// at the system small-icon dimensions, falling back to the default application icon
+/// if the current binary lacks the resource (e.g., unit-test binaries).
 fn build_tray_icon() -> Result<HICON> {
-    const SIZE: i32 = 32;
-    let mut pixels = vec![0u8; (SIZE * SIZE * 4) as usize];
-    let center = (SIZE as f32 - 1.0) * 0.5;
-
-    for y in 0..SIZE {
-        for x in 0..SIZE {
-            let dx = x as f32 - center;
-            let dy = y as f32 - center;
-            let dist = (dx * dx + dy * dy).sqrt();
-            let idx = ((y * SIZE + x) * 4) as usize;
-
-            // BGRA premultiplied-compatible 32-bit DIB
-            if dist <= 14.5 {
-                if dist >= 10.2 {
-                    // Emerald ring (#34D399 -> B=153, G=211, R=52)
-                    let alpha = if dist > 13.5 {
-                        ((14.5 - dist).clamp(0.0, 1.0) * 255.0) as u8
-                    } else {
-                        255
-                    };
-                    pixels[idx] = 153;
-                    pixels[idx + 1] = 211;
-                    pixels[idx + 2] = 52;
-                    pixels[idx + 3] = alpha;
-                } else {
-                    // Deep slate center (#0F172A -> B=42, G=23, R=15)
-                    pixels[idx] = 42;
-                    pixels[idx + 1] = 23;
-                    pixels[idx + 2] = 15;
-                    pixels[idx + 3] = 240;
-                }
-            }
-        }
-    }
-
-    let mask_bytes = vec![0u8; ((SIZE / 8) * SIZE) as usize];
     unsafe {
-        let color_bmp: HBITMAP = CreateBitmap(SIZE, SIZE, 1, 32, Some(pixels.as_ptr() as *const _));
-        let mask_bmp: HBITMAP =
-            CreateBitmap(SIZE, SIZE, 1, 1, Some(mask_bytes.as_ptr() as *const _));
+        let hinstance: HINSTANCE = GetModuleHandleW(None)
+            .map_err(|e| VeilError::Win32("GetModuleHandleW", e))?
+            .into();
+        let cx = GetSystemMetrics(SM_CXSMICON).max(16);
+        let cy = GetSystemMetrics(SM_CYSMICON).max(16);
 
-        let info = ICONINFO {
-            fIcon: true.into(),
-            xHotspot: 0,
-            yHotspot: 0,
-            hbmMask: mask_bmp,
-            hbmColor: color_bmp,
-        };
-        let icon = CreateIconIndirect(&info)
-            .map_err(|e| VeilError::Win32("CreateIconIndirect", e));
+        if let Ok(handle) = LoadImageW(
+            hinstance,
+            PCWSTR(std::ptr::with_exposed_provenance(1)),
+            IMAGE_ICON,
+            cx,
+            cy,
+            LR_DEFAULTCOLOR,
+        ) {
+            return Ok(HICON(handle.0));
+        }
 
-        let _ = DeleteObject(color_bmp);
-        let _ = DeleteObject(mask_bmp);
-        icon
+        LoadIconW(None, IDI_APPLICATION).map_err(|e| VeilError::Win32("LoadIconW", e))
     }
 }
 

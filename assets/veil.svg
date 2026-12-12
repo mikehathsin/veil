@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <!-- Soft glow filter for hairline emerald-mint silk catchlights -->
+    <filter id="rim-glow" x="-18%" y="-18%" width="136%" height="136%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="g-body-dark" x1="36" y1="44" x2="206" y2="212" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3039"/>
+      <stop offset="45%" stop-color="#0C171D"/>
+      <stop offset="100%" stop-color="#050B0E"/>
+    </linearGradient>
+
+    <linearGradient id="g-arm-left" x1="30" y1="48" x2="132" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#273D47" stop-opacity="0.92"/>
+      <stop offset="45%" stop-color="#112129" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#060D11" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <linearGradient id="g-arm-right" x1="226" y1="48" x2="112" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#223740" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#10222A" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#071015" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <linearGradient id="g-veil-pleat" x1="76" y1="54" x2="160" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F626E" stop-opacity="0.46"/>
+      <stop offset="50%" stop-color="#16353D" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#09151B" stop-opacity="0.8"/>
+    </linearGradient>
+
+    <linearGradient id="g-sash-wrap" x1="68" y1="126" x2="210" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A727A" stop-opacity="0.4"/>
+      <stop offset="42%" stop-color="#143A3E" stop-opacity="0.58"/>
+      <stop offset="78%" stop-color="#0D2229" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#1F424A" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <linearGradient id="g-rim-sash" x1="72" y1="138" x2="216" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.65"/>
+      <stop offset="48%" stop-color="#A7F3D0"/>
+      <stop offset="82%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <linearGradient id="g-rim-inner" x1="88" y1="48" x2="176" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base outer architectural V shroud silhouette (sharp top tips, soft rounded cradle) -->
+  <path d="M 32,48 C 58,47 76,54 90,74 L 128,142 L 166,74 C 180,54 198,47 224,48 C 204,92 184,142 158,186 C 146,204 138,210 128,210 C 118,210 110,204 98,186 C 72,142 52,92 32,48 Z"
+        fill="url(#g-body-dark)" stroke="#334E59" stroke-opacity="0.6" stroke-width="1.2"/>
+
+  <!-- Left arm sweeping translucent charcoal-silk drape -->
+  <path d="M 32,48 C 58,46 80,52 94,74 C 110,100 116,138 134,174 C 144,192 152,200 144,207 C 132,213 116,206 102,184 C 78,146 56,96 32,48 Z"
+        fill="url(#g-arm-left)"/>
+
+  <!-- Right arm sweeping obsidian ribbon (curving gently from top-right to bottom cradle) -->
+  <path d="M 224,48 C 194,46 172,56 158,84 C 142,116 126,158 106,192 C 114,206 126,212 138,208 C 154,202 172,172 192,126 C 204,98 214,72 224,48 Z"
+        fill="url(#g-arm-right)"/>
+
+  <!-- Inner undulating S-pleat on left curtain -->
+  <path d="M 48,49 C 72,54 84,72 82,102 C 80,130 92,158 118,184 C 102,156 100,126 104,94 C 102,72 86,52 48,49 Z"
+        fill="url(#g-veil-pleat)"/>
+
+  <!-- Inner undulating S-pleat on right curtain -->
+  <path d="M 210,49 C 186,56 172,76 168,108 C 164,136 148,162 124,186 C 148,168 170,144 182,112 C 190,88 198,64 210,49 Z"
+        fill="url(#g-veil-pleat)"/>
+
+  <!-- Deep shadow pocket at the bottom cradle under the twist -->
+  <path d="M 96,174 C 108,198 122,208 136,206 C 148,204 158,194 164,180 C 148,186 130,186 112,178 Z"
+        fill="#04080B" fill-opacity="0.82"/>
+
+  <!-- Signature S2 translucent sheer sash wrapping front lower-left to upper-right -->
+  <path d="M 66,112 C 66,142 74,166 98,176 C 126,188 164,164 190,124 C 204,102 212,78 216,56 C 198,84 184,116 154,140 C 126,162 96,160 80,138 C 72,126 70,118 66,112 Z"
+        fill="url(#g-sash-wrap)"/>
+
+  <!-- Secondary soft inner lower twist curl at bottom apex -->
+  <path d="M 118,178 C 126,198 144,202 158,188 C 154,184 146,184 136,184 Z"
+        fill="#09151B" fill-opacity="0.72"/>
+
+  <!-- Hair-thin luminous emerald-mint rim catchlights (no chunky strokes) -->
+  <g filter="url(#rim-glow)">
+    <!-- Left inner vertical silk crest -->
+    <path d="M 76,56 C 90,78 82,108 74,130"
+          stroke="url(#g-rim-inner)" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Front wrapping sheer veil hem (glowing diagonal arc) -->
+    <path d="M 70,134 C 76,164 102,182 134,172 C 166,162 194,126 216,66"
+          stroke="url(#g-rim-sash)" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- Right inner pleat catchlight -->
+    <path d="M 188,60 C 170,84 166,114 156,142"
+          stroke="url(#g-rim-inner)" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Delicate inner bottom loop rim -->
+    <path d="M 122,190 C 134,203 150,200 159,184"
+          stroke="#34D399" stroke-opacity="0.85" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crisp razor edge along top architectural points & right shoulder -->
+  <path d="M 33,48 C 56,47 72,53 84,66" stroke="#64748B" stroke-opacity="0.55" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M 223,48 C 200,47 182,53 168,68" stroke="#99F6E4" stroke-opacity="0.5" stroke-width="1.3" stroke-linecap="round"/>
+</svg>

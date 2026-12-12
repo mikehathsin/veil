@@ -96,7 +96,7 @@ jobs:
              gh attestation verify .\veil.exe -R mikehathsin/veil
              ```
           4. Double-click `veil.exe` and pick any local `.mp4` / `.mkv` / `.mov` / `.wmv` file (or pass the path as a CLI argument).
-          5. Right-click the emerald ring icon in the system tray for Fit Mode, Auto-Pause, Monitor, Battery pause, and Start with Windows.
+          5. Right-click the Veil icon in the system tray for Fit Mode, Auto-Pause, Monitor, Battery pause, and Start with Windows.
 
           > **Note on Windows SmartScreen:** Portable `veil.exe` is compiled cleanly on GitHub Actions with SLSA build provenance and statically links the MSVC CRT (`+crt-static` — zero external DLL dependencies). Direct web downloads without Authenticode signing may show a first-run SmartScreen prompt (*More info -> Run anyway*), whereas the Microsoft Store MSIX build is signed by Microsoft and installs with zero SmartScreen prompts.
           '@.Replace('__TAG__', $tag).Replace('__SHA256__', $shaLine)
