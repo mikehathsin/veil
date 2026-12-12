@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F7F8">
   <title>Privacy Policy — Veil Live Wallpaper</title>
   <meta name="description" content="Privacy Policy for Veil Live Wallpaper: zero telemetry, zero network requests, 100% local video playback on Windows 10 and 11.">
   <link rel="icon" href="/favicon.png" type="image/png">
@@ -19,7 +20,14 @@
         <span class="brand-name">veil</span>
         <span class="brand-version">v0.1.0</span>
       </a>
-      <nav class="site-nav" aria-label="Primary">
+      <div class="header-mobile-actions">
+        <a class="mobile-gh-link" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+          <span class="menu-line" aria-hidden="true"></span>
+          <span class="menu-line" aria-hidden="true"></span>
+        </button>
+      </div>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
         <a href="/#benchmarks">Benchmarks</a>
         <a href="/#architecture">Architecture</a>
         <a href="/#tradeoffs">Trade-offs</a>
@@ -95,5 +103,7 @@
       </div>
     </div>
   </footer>
+
+  <script src="/app.js"></script>
 </body>
 </html>

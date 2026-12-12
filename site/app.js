@@ -269,6 +269,38 @@
     });
   }
 
+  function wireMobileNav() {
+    const toggle = document.getElementById("menu-toggle");
+    const nav = document.getElementById("site-nav");
+    if (!toggle || !nav) return;
+
+    const closeNav = () => {
+      nav.classList.remove("is-open");
+      toggle.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+
+    toggle.addEventListener("click", () => {
+      const open = !nav.classList.contains("is-open");
+      nav.classList.toggle("is-open", open);
+      toggle.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeNav);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeNav();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) closeNav();
+    });
+  }
+
+  wireMobileNav();
   wireZStackControls();
   wireBenchmarkTabs();
   wireCopyButton("copy-sha-btn", "sha256-value", "Copy SHA-256");
