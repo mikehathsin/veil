@@ -1,4 +1,5 @@
 use crate::config::{Config, FitMode, PausePolicy};
+use crate::desktop::MonitorInfo;
 use crate::error::{Result, VeilError};
 use crate::log_warn;
 use std::path::PathBuf;
@@ -13,8 +14,8 @@ use windows::Win32::UI::Controls::Dialogs::{
     GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_PATHMUSTEXIST, OPENFILENAMEW,
 };
 use windows::Win32::UI::Shell::{
-    Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE,
-    NIM_MODIFY, NIM_SETVERSION, NOTIFYICONDATAW, NOTIFYICON_VERSION_4,
+    Shell_NotifyIconW, NIIF_INFO, NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD,
+    NIM_DELETE, NIM_MODIFY, NIM_SETVERSION, NOTIFYICONDATAW, NOTIFYICON_VERSION_4,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreateIconIndirect, CreatePopupMenu, DestroyIcon, DestroyMenu, GetCursorPos,
@@ -36,6 +37,8 @@ pub const IDM_PAUSE_NEVER: u32 = 1022;
 pub const IDM_PAUSE_BATTERY: u32 = 1030;
 pub const IDM_AUTOSTART: u32 = 1040;
 pub const IDM_QUIT: u32 = 1099;
+pub const IDM_MONITOR_BASE: u32 = 1100;
+pub const IDM_MONITOR_MAX: u32 = 1115;
 
 const RUN_SUBKEY: PCWSTR = w!("Software\\Microsoft\\CurrentVersion\\Run");
 const RUN_VALUE: PCWSTR = w!("Veil");
@@ -182,7 +185,7 @@ impl TrayIcon {
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
         nid.uCallbackMessage = WM_VEIL_TRAY;
         nid.hIcon = self.icon;
-        write_tip(&mut nid.szTip, tooltip);
+        write_wide(&mut nid.szTip, tooltip);
 
         unsafe {
             if Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
@@ -201,7 +204,21 @@ impl TrayIcon {
         }
         let mut nid = self.base_nid();
         nid.uFlags = NIF_TIP | NIF_SHOWTIP;
-        write_tip(&mut nid.szTip, tooltip);
+        write_wide(&mut nid.szTip, tooltip);
+        unsafe {
+            let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
+        }
+    }
+
+    pub fn show_balloon(&self, title: &str, body: &str) {
+        if !self.added {
+            return;
+        }
+        let mut nid = self.base_nid();
+        nid.uFlags = NIF_INFO;
+        nid.dwInfoFlags = NIIF_INFO;
+        write_wide(&mut nid.szInfoTitle, title);
+        write_wide(&mut nid.szInfo, body);
         unsafe {
             let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
         }
@@ -213,6 +230,7 @@ impl TrayIcon {
         is_paused: bool,
         cfg: &Config,
         video_res: Option<(u32, u32)>,
+        monitors: &[MonitorInfo],
     ) {
         unsafe {
             let Ok(menu) = CreatePopupMenu() else {
@@ -223,6 +241,12 @@ impl TrayIcon {
                 return;
             };
             let Ok(pause_menu) = CreatePopupMenu() else {
+                let _ = DestroyMenu(fit_menu);
+                let _ = DestroyMenu(menu);
+                return;
+            };
+            let Ok(mon_menu) = CreatePopupMenu() else {
+                let _ = DestroyMenu(pause_menu);
                 let _ = DestroyMenu(fit_menu);
                 let _ = DestroyMenu(menu);
                 return;
@@ -284,6 +308,29 @@ impl TrayIcon {
             );
             let _ = AppendMenuW(menu, MF_POPUP, pause_menu.0 as usize, w!("Auto-Pause"));
 
+            if !monitors.is_empty() {
+                for mon in monitors.iter().take((IDM_MONITOR_MAX - IDM_MONITOR_BASE + 1) as usize) {
+                    let tag = if mon.is_primary { " [Primary]" } else { "" };
+                    let label = format!(
+                        "Monitor {} ({}x{}){}",
+                        mon.index + 1,
+                        mon.width(),
+                        mon.height(),
+                        tag
+                    );
+                    let label_w = HSTRING::from(label);
+                    let _ = AppendMenuW(
+                        mon_menu,
+                        check(cfg.monitor_index == mon.index),
+                        (IDM_MONITOR_BASE + mon.index as u32) as usize,
+                        &label_w,
+                    );
+                }
+                let _ = AppendMenuW(menu, MF_POPUP, mon_menu.0 as usize, w!("Monitor"));
+            } else {
+                let _ = DestroyMenu(mon_menu);
+            }
+
             let _ = AppendMenuW(
                 menu,
                 check(cfg.pause_on_battery),
@@ -340,9 +387,9 @@ impl Drop for TrayIcon {
     }
 }
 
-fn write_tip(buf: &mut [u16; 128], text: &str) {
+fn write_wide<const N: usize>(buf: &mut [u16; N], text: &str) {
     buf.fill(0);
-    for (dst, src) in buf.iter_mut().take(127).zip(text.encode_utf16()) {
+    for (dst, src) in buf.iter_mut().take(N.saturating_sub(1)).zip(text.encode_utf16()) {
         *dst = src;
     }
 }

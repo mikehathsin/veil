@@ -23,7 +23,17 @@ WallpaperWindow (WS_CHILD | WS_EX_LAYERED)
 - **Zero-Copy Hardware Decode + Blit:** `IMFSourceReader` decodes directly into GPU `NV12` textures (`MF_SOURCE_READER_D3D_MANAGER`), blitted via `ID3D11VideoProcessor` into a 2-buffer `DXGI_SWAP_EFFECT_FLIP_DISCARD` DirectComposition swapchain. Audio streams are disabled at the reader level.
 - **Event-Driven Auto-Pause (Zero Idle Polling):** Uses `SetWinEventHook` (`EVENT_SYSTEM_FOREGROUND`, `EVENT_SYSTEM_MINIMIZESTART/END`, `EVENT_OBJECT_LOCATIONCHANGE` filtered to `OBJID_WINDOW`), `WTSRegisterSessionNotification` (lock screen), and `GUID_CONSOLE_DISPLAY_STATE` / `PBT_APMPOWERSTATUSCHANGE` (display off / battery).
 - **3-Second Paused Hibernation:** After 3 seconds paused, Veil snapshots its timestamp, releases `IMFSourceReader` + `ID3D11VideoProcessor`, calls `IDXGIDevice3::Trim()`, and trims working-set pages (`SetProcessWorkingSetSize`), keeping the last frame visible on the desktop at ~4.3 MB RAM and 0.00% CPU/GPU.
-- **Self-Contained Binary:** `356 KB` (`0.348 MB`) single `.exe`, zero external DLLs, zero telemetry, programmatic tray icon + context menu (`Pause/Resume`, `Open Video`, `Fit Mode`, `Auto-Pause`, `Pause on Battery`, `Start with Windows`).
+- **Self-Contained Binary:** `454.5 KB` (`0.444 MB`) single `.exe` with statically linked MSVC CRT (`+crt-static` — zero external DLLs or VC++ Redistributable required), zero telemetry, programmatic tray icon + context menu (`Pause/Resume`, `Open Video`, `Fit Mode`, `Auto-Pause`, `Monitor`, `Pause on Battery`, `Start with Windows`).
+
+## Quick Start (Prebuilt Release)
+
+1. Download `veil.exe` from [GitHub Releases](https://github.com/mikehathsin/veil/releases).
+2. *(Optional)* Verify SHA-256 against `SHA256SUMS.txt`:
+   ```powershell
+   (Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+   ```
+3. Double-click `veil.exe` and select any local `.mp4` / `.mkv` / `.mov` / `.wmv` file (or pass the path via CLI).
+   > **SmartScreen note:** The binary is built cleanly on GitHub Actions from this repository, but it is not Authenticode-signed, so Windows SmartScreen may ask you to click **More info → Run anyway** on first launch.
 
 ## Project Structure
 
@@ -98,7 +108,7 @@ Measured via `scripts/benchmark.ps1` across Windows performance counters (`\GPU 
 
 ### What We Gained
 - **Dramatic idle footprint drop:** 4.27 MB Working Set and 61.8 MB VRAM when working in maximized apps (vs 409.5 MB RAM and 576 MB VRAM pinned by Lively + mpv).
-- **Single 356 KB binary:** Zero installer, zero .NET/WinUI runtime, zero `mpv.exe` or watchdog sidecars, cold start to first GPU frame in ~250 ms.
+- **Single ~455 KB static binary:** Zero installer, zero .NET/WinUI runtime, zero `VCRUNTIME140.dll`, zero `mpv.exe` or watchdog sidecars, cold start to first GPU frame in ~240 ms.
 - **2-buffer DirectComposition path:** Uses `ID3D11VideoProcessor` + `FLIP_DISCARD` instead of `mpv --vo=gpu-next` (`libplacebo` 3D shaders), cutting GPU 3D engine utilization nearly in half while playing.
 - **Zero idle polling:** Event-driven occlusion (`SetWinEventHook`) instead of 500 ms timer polling.
 
@@ -107,3 +117,7 @@ Measured via `scripts/benchmark.ps1` across Windows performance counters (`\GPU 
 - **No GUI Library Browser or Audio Playback:** Veil intentionally mutes audio (`SetStreamSelection` disables audio streams) and uses a minimalist tray menu + CLI rather than a full gallery/store UI.
 - **Codec Support Tied to Windows Media Foundation:** H.264/HEVC/VP9/AV1 work via OS/GPU codecs, whereas `mpv`/FFmpeg ships bundled software decoders for exotic formats.
 - **Resume Latency from Hibernation:** Un-hibernating after a 3+ second pause re-opens `IMFSourceReader` and seeks (~150–250 ms) instead of instantaneous single-frame resume.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

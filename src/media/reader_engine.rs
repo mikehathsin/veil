@@ -884,9 +884,12 @@ fn player_thread_main(
         let present_res: Result<()> = (|| {
             let buf = unsafe { sample.GetBufferByIndex(0) }
                 .map_err(|e| VeilError::MediaFoundation("IMFSample::GetBufferByIndex", e))?;
-            let dxgi_buf: IMFDXGIBuffer = buf
-                .cast()
-                .map_err(|e| VeilError::MediaFoundation("cast<IMFDXGIBuffer>", e))?;
+            let dxgi_buf: IMFDXGIBuffer = buf.cast().map_err(|_| {
+                VeilError::Config(
+                    "Decoder produced a CPU buffer instead of a D3D11 hardware texture. Use an H.264/HEVC MP4 or install the matching Microsoft Store Video Extension."
+                        .into(),
+                )
+            })?;
             let mut raw_tex: *mut core::ffi::c_void = std::ptr::null_mut();
             unsafe { dxgi_buf.GetResource(&ID3D11Texture2D::IID, &mut raw_tex) }
                 .map_err(|e| VeilError::MediaFoundation("IMFDXGIBuffer::GetResource", e))?;

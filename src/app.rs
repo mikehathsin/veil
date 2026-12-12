@@ -12,9 +12,9 @@ use crate::power::monitor::{
 use crate::power::{PauseCoordinator, PauseReasons};
 use crate::tray::{
     is_autostart_enabled, open_video_dialog, set_autostart_enabled, TrayIcon, IDM_AUTOSTART,
-    IDM_FIT_CONTAIN, IDM_FIT_COVER, IDM_FIT_FILL, IDM_OPEN_VIDEO, IDM_PAUSE_BATTERY,
-    IDM_PAUSE_FULLSCREEN, IDM_PAUSE_MAXIMIZED, IDM_PAUSE_NEVER, IDM_PAUSE_TOGGLE, IDM_QUIT,
-    WM_VEIL_TRAY,
+    IDM_FIT_CONTAIN, IDM_FIT_COVER, IDM_FIT_FILL, IDM_MONITOR_BASE, IDM_MONITOR_MAX,
+    IDM_OPEN_VIDEO, IDM_PAUSE_BATTERY, IDM_PAUSE_FULLSCREEN, IDM_PAUSE_MAXIMIZED,
+    IDM_PAUSE_NEVER, IDM_PAUSE_TOGGLE, IDM_QUIT, WM_VEIL_TRAY,
 };
 use crate::{log_error, log_info, log_warn};
 use serde::Serialize;
@@ -116,6 +116,7 @@ struct AppState {
     tray: TrayIcon,
     taskbar_created_msg: u32,
     status_file: Option<PathBuf>,
+    wallpaper_shown: bool,
 }
 
 impl AppState {
@@ -223,12 +224,12 @@ impl AppState {
     }
 
     fn check_explorer_recovery(&mut self) {
-        if self.wallpaper.is_parent_valid() {
+        if self.wallpaper.is_alive() {
             return;
         }
-        log_warn!("Desktop parent window became invalid (Explorer restart?); reattaching...");
+        log_warn!("Desktop layer or wallpaper HWND became invalid (Explorer restart?); reattaching...");
         self.active_monitor();
-        if let Err(e) = self.wallpaper.reattach(&self.monitor) {
+        if let Err(e) = self.wallpaper.reattach(&self.monitor, self.wallpaper_shown) {
             log_warn!("Failed reattaching WallpaperWindow: {}", e);
             return;
         }
@@ -293,6 +294,19 @@ impl AppState {
                     log_warn!("Failed toggling autostart: {}", e);
                 }
             }
+            id if (IDM_MONITOR_BASE..=IDM_MONITOR_MAX).contains(&id) => {
+                let idx = (id - IDM_MONITOR_BASE) as usize;
+                self.config.monitor_index = idx;
+                let _ = self.config.save();
+                self.active_monitor();
+                if let Err(e) = self.wallpaper.reposition(&self.monitor) {
+                    log_warn!("reposition failed on monitor switch: {}", e);
+                }
+                self.media
+                    .set_target_size(self.monitor.width(), self.monitor.height());
+                self.evaluate_occlusion();
+                self.write_status_snapshot();
+            }
             IDM_QUIT => unsafe {
                 PostQuitMessage(0);
             },
@@ -323,6 +337,10 @@ unsafe extern "system" fn host_wndproc(
 
     match msg {
         WM_VEIL_MEDIA_EVENT => {
+            if !state.wallpaper_shown && state.media.telemetry().frame_count >= 1 {
+                state.wallpaper.set_visible(true);
+                state.wallpaper_shown = true;
+            }
             state.refresh_tray_tooltip();
             state.write_status_snapshot();
             LRESULT(0)
@@ -355,11 +373,13 @@ unsafe extern "system" fn host_wndproc(
                 } else {
                     None
                 };
+                let monitors = enumerate_monitors();
                 state.tray.show_context_menu(
                     state.pause_coord.summary_label(),
                     state.pause_coord.is_paused(),
                     &state.config,
                     res,
+                    &monitors,
                 );
             }
             LRESULT(0)
@@ -582,6 +602,7 @@ pub fn run(opts: CliOptions) -> Result<()> {
         tray,
         taskbar_created_msg,
         status_file: opts.status_file,
+        wallpaper_shown: false,
     });
 
     unsafe {
@@ -596,12 +617,23 @@ pub fn run(opts: CliOptions) -> Result<()> {
     let win_events = WinEventWatcher::start(host_hwnd);
     let session_power = SessionPowerWatcher::start(host_hwnd);
 
-    if let Some(path) = state.config.video_path.clone() {
+    let initial_path = state
+        .config
+        .video_path
+        .clone()
+        .filter(|p| p.is_file())
+        .or_else(|| open_video_dialog(host_hwnd));
+
+    if let Some(path) = initial_path {
         state.load_video(&path);
     } else {
         state
             .tray
             .set_tooltip("Veil — No video loaded (right-click to open)");
+        state.tray.show_balloon(
+            "Veil",
+            "Running in the system tray. Right-click the icon to choose a video.",
+        );
         state.write_status_snapshot();
     }
 

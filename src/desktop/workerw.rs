@@ -13,11 +13,11 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, EnumWindows, FindWindowExW, FindWindowW,
     GetWindowLongPtrW, IsWindow, RegisterClassExW, SendMessageTimeoutW, SetLayeredWindowAttributes,
-    SetParent, SetWindowLongPtrW, SetWindowPos, CS_HREDRAW, CS_VREDRAW, GWL_EXSTYLE, GWL_STYLE,
-    HWND_TOP, LWA_ALPHA, SMTO_NORMAL, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_SHOWWINDOW,
-    WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN, WS_CLIPSIBLINGS,
-    WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_POPUP,
-    WS_THICKFRAME, WS_VISIBLE,
+    SetParent, SetWindowLongPtrW, SetWindowPos, ShowWindow, CS_HREDRAW, CS_VREDRAW, GWL_EXSTYLE,
+    GWL_STYLE, HWND_TOP, LWA_ALPHA, SMTO_NORMAL, SWP_FRAMECHANGED, SWP_HIDEWINDOW, SWP_NOACTIVATE,
+    SW_HIDE, SW_SHOWNOACTIVATE, WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN,
+    WS_CLIPSIBLINGS, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW,
+    WS_POPUP, WS_THICKFRAME, WS_VISIBLE,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -157,59 +157,64 @@ pub struct WallpaperWindow {
     target: DesktopTarget,
 }
 
+fn create_raw_window(monitor: &MonitorInfo) -> Result<HWND> {
+    let hinstance = unsafe { GetModuleHandleW(None) }
+        .map_err(|e| VeilError::Win32("GetModuleHandleW", e))?;
+
+    let class_name = w!("VeilWallpaperClass");
+    let wc = WNDCLASSEXW {
+        cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
+        style: CS_HREDRAW | CS_VREDRAW,
+        lpfnWndProc: Some(wallpaper_wndproc),
+        hInstance: hinstance.into(),
+        hbrBackground: HBRUSH::default(),
+        lpszClassName: class_name,
+        ..Default::default()
+    };
+
+    let atom = unsafe { RegisterClassExW(&wc) };
+    if atom == 0 {
+        let err = windows::core::Error::from_win32();
+        if err.code() != ERROR_CLASS_ALREADY_EXISTS.to_hresult() {
+            return Err(VeilError::Win32("RegisterClassExW(VeilWallpaperClass)", err));
+        }
+    }
+
+    let ex_style = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED;
+    let init_style = WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
+
+    let hwnd = unsafe {
+        CreateWindowExW(
+            ex_style,
+            class_name,
+            w!("Veil Wallpaper"),
+            init_style,
+            monitor.rect.left,
+            monitor.rect.top,
+            monitor.width(),
+            monitor.height(),
+            None,
+            None,
+            hinstance,
+            None,
+        )
+    }
+    .map_err(|e| VeilError::Win32("CreateWindowExW(VeilWallpaperClass)", e))?;
+
+    unsafe {
+        SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA)
+            .map_err(|e| VeilError::Win32("SetLayeredWindowAttributes", e))?;
+    }
+
+    Ok(hwnd)
+}
+
 impl WallpaperWindow {
     pub fn create(monitor: &MonitorInfo) -> Result<Self> {
         let target = discover_desktop_target()?;
-        let hinstance = unsafe { GetModuleHandleW(None) }
-            .map_err(|e| VeilError::Win32("GetModuleHandleW", e))?;
-
-        let class_name = w!("VeilWallpaperClass");
-        let wc = WNDCLASSEXW {
-            cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
-            style: CS_HREDRAW | CS_VREDRAW,
-            lpfnWndProc: Some(wallpaper_wndproc),
-            hInstance: hinstance.into(),
-            hbrBackground: HBRUSH::default(),
-            lpszClassName: class_name,
-            ..Default::default()
-        };
-
-        let atom = unsafe { RegisterClassExW(&wc) };
-        if atom == 0 {
-            let err = windows::core::Error::from_win32();
-            if err.code() != ERROR_CLASS_ALREADY_EXISTS.to_hresult() {
-                return Err(VeilError::Win32("RegisterClassExW(VeilWallpaperClass)", err));
-            }
-        }
-
-        let ex_style = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED;
-        let init_style = WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
-
-        let hwnd = unsafe {
-            CreateWindowExW(
-                ex_style,
-                class_name,
-                w!("Veil Wallpaper"),
-                init_style,
-                monitor.rect.left,
-                monitor.rect.top,
-                monitor.width(),
-                monitor.height(),
-                None,
-                None,
-                hinstance,
-                None,
-            )
-        }
-        .map_err(|e| VeilError::Win32("CreateWindowExW(VeilWallpaperClass)", e))?;
-
-        unsafe {
-            SetLayeredWindowAttributes(hwnd, COLORREF(0), 255, LWA_ALPHA)
-                .map_err(|e| VeilError::Win32("SetLayeredWindowAttributes", e))?;
-        }
-
+        let hwnd = create_raw_window(monitor)?;
         let win = Self { hwnd, target };
-        win.attach_and_position(monitor)?;
+        win.attach_and_position(monitor, false)?;
         Ok(win)
     }
 
@@ -221,47 +226,56 @@ impl WallpaperWindow {
         self.target.mode
     }
 
-    pub fn is_parent_valid(&self) -> bool {
-        unsafe { IsWindow(self.target.parent).as_bool() }
+    pub fn set_visible(&self, visible: bool) {
+        unsafe {
+            let cmd = if visible { SW_SHOWNOACTIVATE } else { SW_HIDE };
+            let _ = ShowWindow(self.hwnd, cmd);
+        }
     }
 
-    pub fn reattach(&mut self, monitor: &MonitorInfo) -> Result<()> {
+    pub fn is_alive(&self) -> bool {
+        unsafe { IsWindow(self.hwnd).as_bool() && IsWindow(self.target.parent).as_bool() }
+    }
+
+    pub fn reattach(&mut self, monitor: &MonitorInfo, visible: bool) -> Result<()> {
         self.target = discover_desktop_target()?;
-        self.attach_and_position(monitor)
+        if !unsafe { IsWindow(self.hwnd).as_bool() } {
+            log_info!("Wallpaper HWND was destroyed with Explorer; recreating...");
+            self.hwnd = create_raw_window(monitor)?;
+        }
+        self.attach_and_position(monitor, visible)
     }
 
     pub fn reposition(&self, monitor: &MonitorInfo) -> Result<()> {
         let (x, y, w, h) = self.map_monitor_to_parent(monitor);
         let insert_after = self.target.insert_after.unwrap_or(HWND_TOP);
         unsafe {
-            SetWindowPos(
-                self.hwnd,
-                insert_after,
-                x,
-                y,
-                w,
-                h,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW,
-            )
-            .map_err(|e| VeilError::Win32("SetWindowPos(reposition)", e))?;
+            SetWindowPos(self.hwnd, insert_after, x, y, w, h, SWP_NOACTIVATE)
+                .map_err(|e| VeilError::Win32("SetWindowPos(reposition)", e))?;
         }
         Ok(())
     }
 
-    fn attach_and_position(&self, monitor: &MonitorInfo) -> Result<()> {
+    fn attach_and_position(&self, monitor: &MonitorInfo, visible: bool) -> Result<()> {
         unsafe {
             SetParent(self.hwnd, self.target.parent)
                 .map_err(|e| VeilError::Win32("SetParent", e))?;
 
             let cur_style = GetWindowLongPtrW(self.hwnd, GWL_STYLE) as u32;
-            let drop_bits = (WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_BORDER).0;
-            let add_bits = (WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN).0;
+            let drop_bits = (WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_BORDER | WS_VISIBLE).0;
+            let add_bits = (WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN).0
+                | if visible { WS_VISIBLE.0 } else { 0 };
             let next_style = (cur_style & !drop_bits) | add_bits;
             SetWindowLongPtrW(self.hwnd, GWL_STYLE, next_style as isize);
         }
 
         let (x, y, w, h) = self.map_monitor_to_parent(monitor);
         let insert_after = self.target.insert_after.unwrap_or(HWND_TOP);
+        let vis_flag = if visible {
+            windows::Win32::UI::WindowsAndMessaging::SWP_SHOWWINDOW
+        } else {
+            SWP_HIDEWINDOW
+        };
 
         unsafe {
             SetWindowPos(
@@ -271,20 +285,21 @@ impl WallpaperWindow {
                 y,
                 w,
                 h,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_FRAMECHANGED,
+                SWP_NOACTIVATE | SWP_FRAMECHANGED | vis_flag,
             )
             .map_err(|e| VeilError::Win32("SetWindowPos(attach)", e))?;
         }
 
         log_info!(
-            "Attached WallpaperWindow hwnd={:?} under parent={:?} insert_after={:?} rect=({},{},{}x{})",
+            "Attached WallpaperWindow hwnd={:?} under parent={:?} insert_after={:?} rect=({},{},{}x{}) visible={}",
             self.hwnd,
             self.target.parent,
             insert_after,
             x,
             y,
             w,
-            h
+            h,
+            visible
         );
         Ok(())
     }

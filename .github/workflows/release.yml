@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Run tests
+        shell: pwsh
+        run: cargo test --locked
+
+      - name: Run Clippy
+        shell: pwsh
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Build standalone release binary
+        shell: pwsh
+        run: cargo build --locked --release
+
+      - name: Package binary and SHA-256 checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item target/release/veil.exe dist/veil.exe -Force
+          $hash = (Get-FileHash dist/veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  veil.exe" | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $tag = if ($env:EVENT_NAME -eq "workflow_dispatch") { $env:INPUT_TAG } else { $env:REF_NAME }
+          $shaLine = Get-Content dist/SHA256SUMS.txt -Raw
+          @"
+          ## Veil $tag
+
+          Ultra-lightweight standalone Windows 10/11 live wallpaper engine built in Rust (`IMFSourceReader` NV12 -> `ID3D11VideoProcessor` -> `DirectComposition` + Windows 11 Raised Desktop).
+
+          ### Quick Start
+          1. Download `veil.exe` below.
+          2. Verify checksum (PowerShell):
+             ```powershell
+             (Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+             ```
+             Expected (`SHA256SUMS.txt`):
+             ```
+             $($shaLine.Trim())
+             ```
+          3. Double-click `veil.exe` and pick any local `.mp4` / `.mkv` / `.mov` / `.wmv` file (or pass the path as a CLI argument).
+          4. Right-click the emerald ring icon in the system tray for Fit Mode, Auto-Pause, Monitor, Battery pause, and Start with Windows.
+
+          > **Note on Windows SmartScreen:** `veil.exe` is compiled cleanly on GitHub Actions from this public repo and statically links the MSVC CRT (`+crt-static` — zero external DLL dependencies), but it is not Authenticode-signed, so SmartScreen may ask for confirmation on first run ("More info -> Run anyway").
+          "@ | Set-Content -Path dist/RELEASE_NOTES.md -Encoding utf8
+
+          gh release create $tag dist/veil.exe dist/SHA256SUMS.txt `
+            --title "Veil $tag" `
+            --notes-file dist/RELEASE_NOTES.md

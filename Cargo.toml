@@ -2,6 +2,8 @@
 name = "veil"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
+repository = "https://github.com/mikehathsin/veil"
 description = "Ultra-lightweight native Windows 11/10 live wallpaper engine powered by Media Foundation + DirectComposition"
 
 [dependencies]
@@ -23,6 +25,7 @@ windows = { version = "0.58", features = [
     "Win32_Security",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
+    "Win32_System_Console",
     "Win32_System_DataExchange",
     "Win32_System_LibraryLoader",
     "Win32_System_Memory",
