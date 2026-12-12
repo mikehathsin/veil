@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#F4F7F8">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Veil — 4.27 MB behind your desktop</title>
-  <meta name="description" content="Ultra-lightweight native Windows 10 and 11 live wallpaper engine built in Rust. Hardware NVDEC decode, DirectComposition swapchain, and 3-second paused hibernation.">
-  <meta property="og:title" content="Veil — 4.27 MB behind your desktop">
-  <meta property="og:description" content="Hardware-decoded 4K live wallpapers for Windows in a 454 KB standalone Rust executable that drops to 4.27 MB RAM and 0% GPU when hidden.">
+  <title>Veil — Live wallpapers that stay out of your way (4.27 MB idle)</title>
+  <meta name="description" content="Turn any local video into a smooth 4K live wallpaper for Windows 10 and 11. Automatically pauses when you game or work, shrinking to 4.27 MB RAM and 0% GPU.">
+  <meta property="og:title" content="Veil — Live wallpapers that stay out of your way">
+  <meta property="og:description" content="Free, offline 454 KB Windows live wallpaper player built in Rust. Auto-pauses behind games and apps, dropping to 4.27 MB RAM and 0% GPU.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://veil.miguelpadrino.com">
   <link rel="icon" href="/favicon.png" type="image/png">
@@ -33,10 +33,10 @@
         </button>
       </div>
       <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#get-started">Get Started</a>
         <a href="#benchmarks">Benchmarks</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#tradeoffs">Trade-offs</a>
-        <a href="#quickstart">Quick Start</a>
+        <a href="#under-the-hood">Under the Hood</a>
         <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
@@ -46,36 +46,31 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1>4.27 MB behind your desktop.</h1>
+          <p class="hero-eyebrow">Free &amp; Open Source · Windows 10 &amp; 11</p>
+          <h1>Live wallpapers that stay out of your way.</h1>
           <p class="hero-lead">
-            Veil plays hardware-decoded 4K video wallpapers on Windows 10 and 11 from a standalone 454 KB Rust executable. The moment a maximized window covers your screen, it releases the decoder and trims itself down to near-zero memory and 0% GPU.
+            Turn any local video into a smooth 4K live wallpaper for Windows. The moment you open a game, browser, or full-screen app, Veil automatically pauses itself — freeing your memory, GPU, and battery until your desktop is visible again.
           </p>
 
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">Download veil.exe (454 KB)</a>
-            <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
-            <a class="btn btn-ghost" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">View source</a>
-          </div>
-
-          <div class="digest-bar" aria-label="SHA-256 checksum for veil.exe v0.1.0">
-            <span class="digest-label">SHA-256</span>
-            <code id="sha256-value" class="digest-code">23ff20d0a1d608e3e4c6514e8bf27317d8ace4d185f8f3b8c03ef80a3d8a81ea</code>
-            <button type="button" id="copy-sha-btn" class="copy-btn">Copy SHA-256</button>
+            <a class="btn btn-secondary" href="#get-started">How it works</a>
+            <a class="btn btn-ghost" href="#under-the-hood">Under the hood &rarr;</a>
           </div>
 
           <p class="hero-meta">
             <span>Windows 10/11 (x64)</span>
-            <span>Zero external DLLs</span>
-            <span>MIT License</span>
+            <span>No installer needed</span>
+            <span>100% offline &amp; free</span>
           </p>
         </div>
 
         <div class="hero-stage-wrap">
           <div class="stage-card">
             <div class="stage-viewport" id="zstack-stage" data-state="playing">
-              <div class="z-scene" aria-label="Windows 11 Build 26300 Progman compositor layer stack">
+              <div class="z-scene" aria-label="Interactive desktop preview showing Veil playing and auto-pausing">
                 <div class="z-layer z-workerw">
-                  <span class="z-tag"><code>WorkerW</code> static fallback</span>
+                  <span class="z-tag">Static desktop fallback</span>
                 </div>
 
                 <div class="z-layer z-veil">
@@ -95,7 +90,7 @@
                     <ellipse cx="92" cy="54" rx="22" ry="12" fill="#2DD4BF" fill-opacity="0.22"/>
                     <ellipse cx="290" cy="162" rx="28" ry="16" fill="#2DD4BF" fill-opacity="0.18"/>
                   </svg>
-                  <span class="z-tag z-tag-light"><code>VeilWallpaperClass</code> DirectComposition SwapChain</span>
+                  <span class="z-tag z-tag-light">Your 4K video wallpaper</span>
                 </div>
 
                 <div class="z-layer z-defview">
@@ -104,7 +99,7 @@
                     <span></span><span></span><span></span>
                     <span></span><span></span><span></span>
                   </div>
-                  <span class="z-tag"><code>SHELLDLL_DefView</code> desktop icons</span>
+                  <span class="z-tag">Your desktop icons</span>
                 </div>
 
                 <div class="z-layer z-maximized" aria-hidden="true">
@@ -112,7 +107,7 @@
                     <span class="app-dot"></span>
                     <span class="app-dot"></span>
                     <span class="app-dot"></span>
-                    <span class="app-title">Maximized App Window</span>
+                    <span class="app-title">Your App or Game</span>
                   </div>
                   <div class="app-body">
                     <div class="app-line w-70"></div>
@@ -126,28 +121,166 @@
             <div class="stage-controls">
               <div class="segmented" role="group" aria-label="Compositor state">
                 <button type="button" class="seg-btn is-active" data-zstate="playing" aria-pressed="true">Desktop visible</button>
-                <button type="button" class="seg-btn" data-zstate="hibernated" aria-pressed="false">App maximized (3s+)</button>
+                <button type="button" class="seg-btn" data-zstate="hibernated" aria-pressed="false">Working or gaming</button>
               </div>
               <dl class="readouts" aria-live="polite">
                 <div>
-                  <dt>Working Set</dt>
+                  <dt>Memory</dt>
                   <dd id="readout-ram">162.7 MB</dd>
                 </div>
                 <div>
-                  <dt>Dedicated VRAM</dt>
-                  <dd id="readout-vram">217.5 MB</dd>
+                  <dt>GPU Load</dt>
+                  <dd id="readout-gpu">0.7%</dd>
                 </div>
                 <div>
-                  <dt>GPU 3D</dt>
-                  <dd id="readout-gpu">0.71%</dd>
+                  <dt>Battery</dt>
+                  <dd id="readout-battery">Minimal</dd>
                 </div>
                 <div>
-                  <dt>Decoder</dt>
-                  <dd id="readout-decoder">NVDEC Active</dd>
+                  <dt>Status</dt>
+                  <dd id="readout-status">Playing smoothly</dd>
                 </div>
               </dl>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Designed for everyday Windows</h2>
+            <p class="section-sub">
+              Everything you want from a live wallpaper — without the slowdowns, background clutter, or battery drain.
+            </p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+            </div>
+            <h3>Pauses when you game or work</h3>
+            <p>
+              Automatically sleeps the moment any window covers your screen, keeping your FPS high and your fans quiet.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/>
+              </svg>
+            </div>
+            <h3>One tiny 454 KB file</h3>
+            <p>
+              No bloated installers, no background updaters, and no embedded web browser. Just double-click and go.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </div>
+            <h3>Quiet system tray controls</h3>
+            <p>
+              Right-click the Veil tray icon anytime to swap videos, adjust fit mode (<code>Cover</code>, <code>Contain</code>, <code>Fill</code>), pick a monitor, or start with Windows.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3>Private &amp; 100% offline</h3>
+            <p>
+              Zero accounts, zero ads, zero telemetry, and zero network requests. Your videos and settings stay on your PC.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="get-started" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Up and running in 30 seconds</h2>
+            <p class="section-sub">
+              Pick a video from your computer and let Veil handle the rest.
+            </p>
+          </div>
+        </div>
+
+        <div class="qs-grid">
+          <div class="qs-steps">
+            <ol class="step-list">
+              <li>
+                <strong>1. Download <code>veil.exe</code></strong>
+                <p>Grab the 454 KB file from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>. Nothing to install.</p>
+              </li>
+              <li>
+                <strong>2. Double-click and pick any video</strong>
+                <p>Choose any <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, or <code>.wmv</code> on your PC. Your wallpaper starts playing right away.</p>
+              </li>
+              <li>
+                <strong>3. Customize from your taskbar</strong>
+                <p>Right-click the Veil icon in the system tray to change videos, pause on battery, choose a monitor, or enable <em>Start with Windows</em>.</p>
+              </li>
+            </ol>
+          </div>
+
+          <div class="qs-notes">
+            <div class="smartscreen-note">
+              <strong>Note on Windows SmartScreen</strong>
+              <p><code>veil.exe</code> is open source and compiled cleanly on GitHub Actions, without an expensive commercial code-signing certificate yet. Windows SmartScreen may ask you to click <em>More info</em> and <em>Run anyway</em> on first launch.</p>
+            </div>
+
+            <div class="tips-card">
+              <h3>Good to know</h3>
+              <ul class="clean-list">
+                <li>
+                  <strong>Formats supported</strong>
+                  <span>Works with local <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, and <code>.wmv</code> files using your PC's built-in Windows codecs.</span>
+                </li>
+                <li>
+                  <strong>Muted by design</strong>
+                  <span>Wallpapers stay silent so they never talk over your music, games, or calls.</span>
+                </li>
+                <li>
+                  <strong>Laptop friendly</strong>
+                  <span>Can automatically pause whenever you unplug from AC power so battery life stays untouched.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="under-the-hood" class="tech-divider">
+      <div class="container">
+        <p class="tech-eyebrow">Under the Hood · For Engineers</p>
+        <h2>Built in pure Rust &amp; Win32 — here are the receipts.</h2>
+        <p class="tech-sub">
+          No Chromium, no Electron, no FFmpeg sidecar. Below is the measured telemetry, zero-copy DirectComposition architecture, trade-offs, and CLI reference.
+        </p>
+        <div class="tech-jumps" aria-label="Technical sections">
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#tradeoffs">Trade-offs</a>
+          <a href="#cli">CLI &amp; Verification</a>
         </div>
       </div>
     </section>
@@ -292,40 +425,40 @@
       </div>
     </section>
 
-    <section id="quickstart" class="section section-tinted">
+    <section id="cli" class="section section-tinted">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Quick Start and CLI</h2>
+            <h2>CLI &amp; Release Verification</h2>
             <p class="section-sub">
-              Download the standalone binary, verify its digest, and pick any local video file.
+              Script headless launches, configure multi-monitor behavior from the terminal, or verify the binary hash before running.
             </p>
           </div>
         </div>
 
         <div class="qs-grid">
-          <div class="qs-steps">
-            <ol class="step-list">
-              <li>
-                <strong>1. Download <code>veil.exe</code></strong>
-                <p>Grab the 454 KB executable from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.</p>
-              </li>
-              <li>
-                <strong>2. Verify SHA-256 (optional)</strong>
-                <div class="cmd-box">
-                  <code id="ps-verify-cmd">(Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()</code>
-                  <button type="button" id="copy-cmd-btn" class="copy-btn">Copy</button>
-                </div>
-              </li>
-              <li>
-                <strong>3. Launch and choose a video</strong>
-                <p>Double-click <code>veil.exe</code> to open the file picker automatically, or right-click the Veil icon in the system tray for Fit Mode, Auto-Pause, Monitor, Battery pause, and Start with Windows.</p>
-              </li>
-            </ol>
+          <div class="verify-stack">
+            <div class="cli-panel">
+              <h3>Verify Release Checksum</h3>
+              <p class="verify-note">
+                Compare the SHA-256 digest of your downloaded <code>veil.exe</code> against the GitHub Actions release artifact before launching.
+              </p>
 
-            <div class="smartscreen-note">
-              <strong>Note on Windows SmartScreen</strong>
-              <p><code>veil.exe</code> is compiled cleanly on GitHub Actions from public source, but it is not Authenticode-signed. Windows SmartScreen may ask you to click <em>More info</em> and <em>Run anyway</em> on first launch.</p>
+              <div class="digest-bar" aria-label="SHA-256 checksum for veil.exe v0.1.0">
+                <span class="digest-label">SHA-256</span>
+                <code id="sha256-value" class="digest-code">23ff20d0a1d608e3e4c6514e8bf27317d8ace4d185f8f3b8c03ef80a3d8a81ea</code>
+                <button type="button" id="copy-sha-btn" class="copy-btn">Copy SHA-256</button>
+              </div>
+
+              <div class="cmd-box">
+                <code id="ps-verify-cmd">(Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()</code>
+                <button type="button" id="copy-cmd-btn" class="copy-btn">Copy</button>
+              </div>
+
+              <div class="verify-links">
+                <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
+                <a class="btn btn-ghost" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">View source on GitHub &rarr;</a>
+              </div>
             </div>
           </div>
 

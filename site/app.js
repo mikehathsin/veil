@@ -2,15 +2,15 @@
   const ZSTACK_STATES = {
     playing: {
       ram: "162.7 MB",
-      vram: "217.5 MB",
-      gpu: "0.71%",
-      decoder: "NVDEC Active",
+      gpu: "0.7%",
+      battery: "Minimal",
+      status: "Playing smoothly",
     },
     hibernated: {
       ram: "4.27 MB",
-      vram: "61.8 MB",
-      gpu: "0.00%",
-      decoder: "Hibernated",
+      gpu: "0%",
+      battery: "Zero",
+      status: "Auto-paused",
     },
   };
 
@@ -136,9 +136,9 @@
   function wireZStackControls() {
     const stage = document.getElementById("zstack-stage");
     const ram = document.getElementById("readout-ram");
-    const vram = document.getElementById("readout-vram");
     const gpu = document.getElementById("readout-gpu");
-    const decoder = document.getElementById("readout-decoder");
+    const battery = document.getElementById("readout-battery");
+    const status = document.getElementById("readout-status");
     const buttons = document.querySelectorAll("[data-zstate]");
 
     if (!stage || buttons.length === 0) return;
@@ -157,9 +157,9 @@
         });
 
         ram.textContent = data.ram;
-        vram.textContent = data.vram;
         gpu.textContent = data.gpu;
-        decoder.textContent = data.decoder;
+        battery.textContent = data.battery;
+        status.textContent = data.status;
       });
     });
   }
