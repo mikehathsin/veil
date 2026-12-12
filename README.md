@@ -120,6 +120,12 @@ Measured via `scripts/benchmark.ps1` across Windows performance counters (`\GPU 
 - **Codec Support Tied to Windows Media Foundation:** H.264/HEVC/VP9/AV1 work via OS/GPU codecs, whereas `mpv`/FFmpeg ships bundled software decoders for exotic formats.
 - **Resume Latency from Hibernation:** Un-hibernating after a 3+ second pause re-opens `IMFSourceReader` and seeks (~150–250 ms) instead of instantaneous single-frame resume.
 
+## Distribution & Code Signing
+
+- **Portable Binary (GitHub Releases):** Compiled cleanly on GitHub Actions (`+crt-static`, embedded PE `VS_VERSION_INFO` and icon, zero external DLLs) with SHA-256 checksums (`SHA256SUMS.txt`) and SLSA build provenance (`gh attestation verify veil.exe -R mikehathsin/veil`).
+- **Microsoft Store (`MSIX`):** Packageable via [scripts/build-msix.ps1](scripts/build-msix.ps1) with `runFullTrust` + `windows.startupTask` support; Microsoft re-signs Store MSIX submissions with its own trusted certificate so end users install with zero SmartScreen prompts. See [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md).
+- **Code Signing Policy:** All official binaries are built reproducibly on GitHub Actions from public MIT-licensed source in `mikehathsin/veil`. Veil makes zero network connections, bundles no telemetry or third-party updaters, and publishes only maintainer-tagged releases.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

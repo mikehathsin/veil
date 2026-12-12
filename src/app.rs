@@ -11,10 +11,10 @@ use crate::power::monitor::{
 };
 use crate::power::{PauseCoordinator, PauseReasons};
 use crate::tray::{
-    is_autostart_enabled, open_video_dialog, set_autostart_enabled, TrayIcon, IDM_AUTOSTART,
-    IDM_FIT_CONTAIN, IDM_FIT_COVER, IDM_FIT_FILL, IDM_MONITOR_BASE, IDM_MONITOR_MAX,
-    IDM_OPEN_VIDEO, IDM_PAUSE_BATTERY, IDM_PAUSE_FULLSCREEN, IDM_PAUSE_MAXIMIZED,
-    IDM_PAUSE_NEVER, IDM_PAUSE_TOGGLE, IDM_QUIT, WM_VEIL_TRAY,
+    is_autostart_enabled, is_packaged, open_video_dialog, set_autostart_enabled, AutostartOutcome,
+    TrayIcon, IDM_AUTOSTART, IDM_FIT_CONTAIN, IDM_FIT_COVER, IDM_FIT_FILL, IDM_MONITOR_BASE,
+    IDM_MONITOR_MAX, IDM_OPEN_VIDEO, IDM_PAUSE_BATTERY, IDM_PAUSE_FULLSCREEN,
+    IDM_PAUSE_MAXIMIZED, IDM_PAUSE_NEVER, IDM_PAUSE_TOGGLE, IDM_QUIT, WM_VEIL_TRAY,
 };
 use crate::{log_error, log_info, log_warn};
 use serde::Serialize;
@@ -290,8 +290,18 @@ impl AppState {
             }
             IDM_AUTOSTART => {
                 let next = !is_autostart_enabled();
-                if let Err(e) = set_autostart_enabled(next) {
-                    log_warn!("Failed toggling autostart: {}", e);
+                match set_autostart_enabled(next) {
+                    Ok(AutostartOutcome::DisabledByUser) => {
+                        self.tray.show_balloon(
+                            "Veil",
+                            "Startup was disabled in Windows Settings > Apps > Startup.",
+                        );
+                    }
+                    Ok(AutostartOutcome::DisabledByPolicy) => {
+                        self.tray.show_balloon("Veil", "Startup is blocked by system policy.");
+                    }
+                    Ok(_) => {}
+                    Err(e) => log_warn!("Failed toggling autostart: {}", e),
                 }
             }
             id if (IDM_MONITOR_BASE..=IDM_MONITOR_MAX).contains(&id) => {
@@ -549,6 +559,10 @@ pub fn run(opts: CliOptions) -> Result<()> {
         .copied()
         .ok_or(VeilError::DesktopLayerNotFound)?;
 
+    log_info!(
+        "Runtime packaging: {}",
+        if is_packaged() { "packaged (MSIX)" } else { "portable" }
+    );
     log_info!(
         "Target monitor #{}: {}x{} at ({},{})",
         monitor.index,

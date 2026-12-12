@@ -3,13 +3,16 @@ use crate::desktop::MonitorInfo;
 use crate::error::{Result, VeilError};
 use crate::log_warn;
 use std::path::PathBuf;
-use windows::core::{w, HSTRING, PCWSTR};
-use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
+use windows::core::{w, HSTRING, PCWSTR, PWSTR};
+use windows::ApplicationModel::{StartupTask, StartupTaskState};
+use windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject, HBITMAP};
+use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
 use windows::Win32::System::Registry::{
     RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW, RegSetValueExW, HKEY,
     HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE, REG_SZ,
 };
+use windows::Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED};
 use windows::Win32::UI::Controls::Dialogs::{
     GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_PATHMUSTEXIST, OPENFILENAMEW,
 };
@@ -42,6 +45,15 @@ pub const IDM_MONITOR_MAX: u32 = 1115;
 
 const RUN_SUBKEY: PCWSTR = w!("Software\\Microsoft\\CurrentVersion\\Run");
 const RUN_VALUE: PCWSTR = w!("Veil");
+pub const STARTUP_TASK_ID: &str = "VeilStartup";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AutostartOutcome {
+    Enabled,
+    Disabled,
+    DisabledByUser,
+    DisabledByPolicy,
+}
 
 fn build_tray_icon() -> Result<HICON> {
     const SIZE: i32 = 32;
@@ -101,7 +113,58 @@ fn build_tray_icon() -> Result<HICON> {
     }
 }
 
+struct MtaGuard;
+
+impl Drop for MtaGuard {
+    fn drop(&mut self) {
+        unsafe { RoUninitialize() };
+    }
+}
+
+/// Runs a WinRT operation on a dedicated MTA worker thread so calling `get()` from
+/// the Win32 STA UI thread cannot deadlock waiting on async completions.
+fn with_mta_winrt<T, F>(f: F) -> Result<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T> + Send + 'static,
+{
+    std::thread::spawn(move || {
+        unsafe {
+            RoInitialize(RO_INIT_MULTITHREADED)
+                .map_err(|e| VeilError::Win32("RoInitialize", e))?;
+        }
+        let _guard = MtaGuard;
+        f()
+    })
+    .join()
+    .map_err(|_| VeilError::Config("WinRT helper thread panicked".into()))?
+}
+
+/// Returns true when running inside an MSIX / Store package identity.
+pub fn is_packaged() -> bool {
+    let mut len: u32 = 0;
+    let err = unsafe { GetCurrentPackageFullName(&mut len, PWSTR::null()) };
+    err == ERROR_INSUFFICIENT_BUFFER
+}
+
 pub fn is_autostart_enabled() -> bool {
+    if is_packaged() {
+        return with_mta_winrt(|| {
+            let task = StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID))
+                .map_err(|e| VeilError::Win32("StartupTask::GetAsync", e))?
+                .get()
+                .map_err(|e| VeilError::Win32("StartupTask::GetAsync::get", e))?;
+            let state = task
+                .State()
+                .map_err(|e| VeilError::Win32("StartupTask::State", e))?;
+            Ok(matches!(
+                state,
+                StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy
+            ))
+        })
+        .unwrap_or(false);
+    }
+
     unsafe {
         let mut hkey = HKEY::default();
         if RegOpenKeyExW(HKEY_CURRENT_USER, RUN_SUBKEY, 0, KEY_READ, &mut hkey).is_err() {
@@ -113,7 +176,36 @@ pub fn is_autostart_enabled() -> bool {
     }
 }
 
-pub fn set_autostart_enabled(enable: bool) -> Result<()> {
+pub fn set_autostart_enabled(enable: bool) -> Result<AutostartOutcome> {
+    if is_packaged() {
+        return with_mta_winrt(move || {
+            let task = StartupTask::GetAsync(&HSTRING::from(STARTUP_TASK_ID))
+                .map_err(|e| VeilError::Win32("StartupTask::GetAsync", e))?
+                .get()
+                .map_err(|e| VeilError::Win32("StartupTask::GetAsync::get", e))?;
+
+            if enable {
+                let state = task
+                    .RequestEnableAsync()
+                    .map_err(|e| VeilError::Win32("StartupTask::RequestEnableAsync", e))?
+                    .get()
+                    .map_err(|e| VeilError::Win32("StartupTask::RequestEnableAsync::get", e))?;
+                Ok(match state {
+                    StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy => {
+                        AutostartOutcome::Enabled
+                    }
+                    StartupTaskState::DisabledByUser => AutostartOutcome::DisabledByUser,
+                    StartupTaskState::DisabledByPolicy => AutostartOutcome::DisabledByPolicy,
+                    _ => AutostartOutcome::Disabled,
+                })
+            } else {
+                task.Disable()
+                    .map_err(|e| VeilError::Win32("StartupTask::Disable", e))?;
+                Ok(AutostartOutcome::Disabled)
+            }
+        });
+    }
+
     unsafe {
         let mut hkey = HKEY::default();
         RegOpenKeyExW(HKEY_CURRENT_USER, RUN_SUBKEY, 0, KEY_SET_VALUE, &mut hkey)
@@ -131,7 +223,13 @@ pub fn set_autostart_enabled(enable: bool) -> Result<()> {
             RegDeleteValueW(hkey, RUN_VALUE)
         };
         let _ = RegCloseKey(hkey);
-        res.ok().map_err(|e| VeilError::Win32("RegSet/DeleteValueW(Run)", e))
+        res.ok()
+            .map_err(|e| VeilError::Win32("RegSet/DeleteValueW(Run)", e))?;
+        Ok(if enable {
+            AutostartOutcome::Enabled
+        } else {
+            AutostartOutcome::Disabled
+        })
     }
 }
 
@@ -391,5 +489,20 @@ fn write_wide<const N: usize>(buf: &mut [u16; N], text: &str) {
     buf.fill(0);
     for (dst, src) in buf.iter_mut().take(N.saturating_sub(1)).zip(text.encode_utf16()) {
         *dst = src;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unpackaged_test_runner_reports_false() {
+        assert!(!is_packaged());
+    }
+
+    #[test]
+    fn startup_task_id_matches_manifest() {
+        assert_eq!(STARTUP_TASK_ID, "VeilStartup");
     }
 }

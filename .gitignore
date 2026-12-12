@@ -1,5 +1,8 @@
 /target/
+/dist/
 benchmarks/verify_desktop.png
 benchmarks/veil_status.json
 *.log
 *.pdb
+*.msix
+*.pfx
