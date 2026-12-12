@@ -1,0 +1,100 @@
+# Veil — Native Rust Windows Live Wallpaper Engine
+
+Ultra-lightweight, zero-copy live wallpaper engine for Windows 11 (24H2/25H2 Raised Desktop) and Windows 10, built in Rust directly on Win32, Media Foundation, Direct3D 11 Video Processor, and DirectComposition.
+
+## Architecture
+
+```
+Video File (.mp4/.mkv/.mov/.wmv)
+  │
+  ▼  IMFSourceReader (NVDEC HW Decode, Video-Only, NV12 GPU Texture)
+IMFDXGIBuffer -> ID3D11Texture2D (zero CPU pixel readback)
+  │
+  ▼  ID3D11VideoProcessor (BT.709->RGB Full Range, Aspect Crop/Scale)
+IDXGISwapChain1 (2-Buffer FLIP_DISCARD, BGRA8)
+  │
+  ▼  IDCompositionDevice + IDCompositionVisual
+WallpaperWindow (WS_CHILD | WS_EX_LAYERED)
+  └── Parented inside Raised Progman (between SHELLDLL_DefView & WorkerW)
+```
+
+### Key Architectural Pillars
+- **Windows 11 24H2/25H2 Raised Desktop Support:** Embeds the Windows 10/11 `<compatibility>` manifest (`veil.exe.manifest`) and inserts `VeilWallpaperClass` directly inside `Progman` between `SHELLDLL_DefView` (desktop icons) and `WorkerW`, with automatic fallback to classic `WorkerW` on older builds.
+- **Zero-Copy Hardware Decode + Blit:** `IMFSourceReader` decodes directly into GPU `NV12` textures (`MF_SOURCE_READER_D3D_MANAGER`), blitted via `ID3D11VideoProcessor` into a 2-buffer `DXGI_SWAP_EFFECT_FLIP_DISCARD` DirectComposition swapchain. Audio streams are disabled at the reader level.
+- **Event-Driven Auto-Pause (Zero Idle Polling):** Uses `SetWinEventHook` (`EVENT_SYSTEM_FOREGROUND`, `EVENT_SYSTEM_MINIMIZESTART/END`, `EVENT_OBJECT_LOCATIONCHANGE` filtered to `OBJID_WINDOW`), `WTSRegisterSessionNotification` (lock screen), and `GUID_CONSOLE_DISPLAY_STATE` / `PBT_APMPOWERSTATUSCHANGE` (display off / battery).
+- **3-Second Paused Hibernation:** After 3 seconds paused, Veil snapshots its timestamp, releases `IMFSourceReader` + `ID3D11VideoProcessor`, calls `IDXGIDevice3::Trim()`, and trims working-set pages (`SetProcessWorkingSetSize`), keeping the last frame visible on the desktop at ~4.3 MB RAM and 0.00% CPU/GPU.
+- **Self-Contained Binary:** `356 KB` (`0.348 MB`) single `.exe`, zero external DLLs, zero telemetry, programmatic tray icon + context menu (`Pause/Resume`, `Open Video`, `Fit Mode`, `Auto-Pause`, `Pause on Battery`, `Start with Windows`).
+
+## Project Structure
+
+- `src/main.rs` / `src/app.rs` — Single-instance mutex, `WM_COPYDATA` handoff, hidden top-level `HostWindow` message loop, deterministic COM/MF teardown.
+- `src/desktop/mod.rs` & `workerw.rs` — Multi-monitor DPI-aware enumeration, integer pixel crop/letterbox math, `RaisedProgman` / `ClassicWorkerW` attachment.
+- `src/graphics/device.rs` & `compositor.rs` — D3D11 multithreaded video device, DXGI adapter selection, DirectComposition + 2-buffer `FLIP_DISCARD` swapchain.
+- `src/media/reader_engine.rs` — Dedicated `veil-player` MTA thread, `IMFSourceReader` NV12 pipeline, `ID3D11VideoProcessor` blit, PTS pacing, gapless loop, paused hibernation.
+- `src/power/mod.rs` & `monitor.rs` — Bitflag `PauseCoordinator` state machine, `WinEventHook` occlusion detector (`DWMWA_EXTENDED_FRAME_BOUNDS` + `DWMWA_CLOAKED`), battery/session/display watchers.
+- `src/tray/mod.rs` — Programmatic 32x32 RGBA `HICON`, `NOTIFYICON_VERSION_4`, native `GetOpenFileNameW`, opt-in `HKCU\...\Run` autostart.
+
+## Build & Run
+
+```powershell
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo build --release
+.\target\release\veil.exe "C:\path\to\wallpaper.mp4"
+```
+
+### CLI Options
+
+```
+veil [OPTIONS] [VIDEO_PATH]
+  --fit <cover|contain|fill>                Video scaling mode (default: cover)
+  --pause-mode <maximized|fullscreen|never> Auto-pause policy (default: maximized)
+  --pause-on-battery <true|false>           Pause when on battery (default: true)
+  --gpu <default|low-power|high-perf>       DXGI adapter preference (default: default)
+  --monitor <index>                         Target monitor index (default: 0 primary)
+  --console                                 Mirror logs to stderr
+  --status-file <path>                      Write JSON telemetry snapshot
+```
+
+## Measured Benchmarks (4K 3840x2160 @ 24fps H.264 on 2560x1440 @ 179Hz, RTX 5070)
+
+Measured via `scripts/benchmark.ps1` across Windows performance counters (`\GPU Engine(*)`, `\GPU Process Memory(*)`, `TotalProcessorTime` across 12 logical cores). Raw JSON reports live in `benchmarks/`.
+
+### Actively Playing
+
+| Metric | Lively Wallpaper (`Lively` + `Watchdog` + `mpv`) | Veil (`veil.exe`) | Improvement |
+| --- | --- | --- | --- |
+| Processes | 3 | 1 | **3x fewer** |
+| Working Set RAM | 398.60 MB | 162.72 MB | **2.45x less** |
+| Private Commit RAM | 487.62 MB | 341.99 MB | **1.43x less** |
+| Dedicated VRAM | 545.98 MB | 217.51 MB | **2.51x less** |
+| CPU Usage (12-core) | 0.188% | 0.151% | **1.25x less** |
+| GPU 3D Engine | 1.323% | 0.706% | **1.87x less** |
+| GPU Video Decode | 5.548% | 6.416% | HW NVDEC active |
+| Threads / Handles | 70 / 1,717 | 25 / 643 | **2.8x / 2.67x fewer** |
+| Disk Footprint | 619.39 MB | 0.348 MB (356 KB) | **1,780x smaller** |
+
+### Paused (Maximized App Covering Desktop)
+
+| Metric | Lively Wallpaper | Veil (Hibernated after 3s) | Improvement |
+| --- | --- | --- | --- |
+| Working Set RAM | 409.50 MB | 4.27 MB | **95.9x less** |
+| Private Commit RAM | 528.56 MB | 83.48 MB | **6.33x less** |
+| Dedicated VRAM | 575.98 MB | 61.84 MB | **9.31x less** |
+| Shared GPU Memory | 33.85 MB | 4.47 MB | **7.57x less** |
+| CPU / GPU Usage | 0.00% / 0.00% | 0.00% / 0.00% | Tied |
+| Threads / Handles | 67 / 1,714 | 19 / 584 | **3.5x / 2.9x fewer** |
+
+## Trade-offs: What We Gained vs What We Traded Off
+
+### What We Gained
+- **Dramatic idle footprint drop:** 4.27 MB Working Set and 61.8 MB VRAM when working in maximized apps (vs 409.5 MB RAM and 576 MB VRAM pinned by Lively + mpv).
+- **Single 356 KB binary:** Zero installer, zero .NET/WinUI runtime, zero `mpv.exe` or watchdog sidecars, cold start to first GPU frame in ~250 ms.
+- **2-buffer DirectComposition path:** Uses `ID3D11VideoProcessor` + `FLIP_DISCARD` instead of `mpv --vo=gpu-next` (`libplacebo` 3D shaders), cutting GPU 3D engine utilization nearly in half while playing.
+- **Zero idle polling:** Event-driven occlusion (`SetWinEventHook`) instead of 500 ms timer polling.
+
+### What We Traded Off / Lost
+- **No WebGL / HTML / Shader / Interactive Wallpapers:** Veil is strictly a local hardware-decoded video engine (MP4/MOV/WMV/MKV depending on installed Media Foundation codecs). Lively supports WebView2 interactive sites, Unity apps, GLSL shaders, and YouTube streams.
+- **No GUI Library Browser or Audio Playback:** Veil intentionally mutes audio (`SetStreamSelection` disables audio streams) and uses a minimalist tray menu + CLI rather than a full gallery/store UI.
+- **Codec Support Tied to Windows Media Foundation:** H.264/HEVC/VP9/AV1 work via OS/GPU codecs, whereas `mpv`/FFmpeg ships bundled software decoders for exotic formats.
+- **Resume Latency from Hibernation:** Un-hibernating after a 3+ second pause re-opens `IMFSourceReader` and seeks (~150–250 ms) instead of instantaneous single-frame resume.

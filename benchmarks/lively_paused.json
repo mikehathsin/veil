@@ -1,0 +1,48 @@
+{
+  "label": "lively_paused",
+  "target": "lively",
+  "timestamp": "2026-12-12T11:49:02.0745606-04:00",
+  "duration_sec": 10.92,
+  "logical_cores": 12,
+  "process_count": 3,
+  "working_set_mb": 409.5,
+  "private_bytes_mb": 528.56,
+  "dedicated_vram_mb": 575.98,
+  "shared_gpu_mem_mb": 33.85,
+  "cpu_percent": 0.0,
+  "gpu_3d_percent": 0.0,
+  "gpu_video_decode_percent": 0.0,
+  "gpu_copy_percent": 0.0,
+  "threads": 67,
+  "handles": 1714,
+  "disk_footprint_mb": 619.39,
+  "processes": [
+    {
+      "pid": 27848,
+      "name": "Lively",
+      "working_set_mb": 197.03,
+      "private_bytes_mb": 112.14,
+      "cpu_percent": 0.0,
+      "threads": 21,
+      "handles": 923
+    },
+    {
+      "pid": 35584,
+      "name": "Lively.Watchdog",
+      "working_set_mb": 15.72,
+      "private_bytes_mb": 8.13,
+      "cpu_percent": 0.0,
+      "threads": 4,
+      "handles": 225
+    },
+    {
+      "pid": 30964,
+      "name": "mpv",
+      "working_set_mb": 196.76,
+      "private_bytes_mb": 408.29,
+      "cpu_percent": 0.0,
+      "threads": 42,
+      "handles": 566
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "label": "veil_paused",
+  "target": "veil",
+  "timestamp": "2026-12-12T12:00:35.5568333-04:00",
+  "duration_sec": 11.2,
+  "logical_cores": 12,
+  "process_count": 1,
+  "working_set_mb": 4.27,
+  "private_bytes_mb": 83.48,
+  "dedicated_vram_mb": 61.84,
+  "shared_gpu_mem_mb": 4.47,
+  "cpu_percent": 0.0,
+  "gpu_3d_percent": 0.0,
+  "gpu_video_decode_percent": 0.0,
+  "gpu_copy_percent": 0.0,
+  "threads": 19,
+  "handles": 584,
+  "disk_footprint_mb": 0.348,
+  "processes": [
+    {
+      "pid": 21612,
+      "name": "veil",
+      "working_set_mb": 4.27,
+      "private_bytes_mb": 83.48,
+      "cpu_percent": 0.0,
+      "threads": 19,
+      "handles": 584
+    }
+  ]
+}
