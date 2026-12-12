@@ -60,6 +60,15 @@ veil [OPTIONS] [VIDEO_PATH]
 
 Measured via `scripts/benchmark.ps1` across Windows performance counters (`\GPU Engine(*)`, `\GPU Process Memory(*)`, `TotalProcessorTime` across 12 logical cores). Raw JSON reports live in `benchmarks/`.
 
+### Test Environment
+- **CPU:** AMD Ryzen 5 9600X (6 cores / 12 threads)
+- **GPU:** NVIDIA GeForce RTX 5070 (driver `32.0.16.2147`)
+- **RAM:** 32 GB
+- **Display:** `2560x1440` @ `179 Hz` (125% DPI scaling)
+- **OS:** Windows 11 Pro Build `26300` (Raised Desktop)
+- **Workload:** MP4 H.264 `3840x2160` @ `24 fps`, `22 s`, `127.44 MB` (~`46 Mbps`)
+- **Software:** Lively Wallpaper `2.7.1.0` (`mpv` + `vo=gpu-next`, `hwdec=d3d11va`) vs Veil `0.1.0` (Rust `1.100.1`)
+
 ### Actively Playing
 
 | Metric | Lively Wallpaper (`Lively` + `Watchdog` + `mpv`) | Veil (`veil.exe`) | Improvement |
