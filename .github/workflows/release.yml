@@ -49,17 +49,17 @@ jobs:
           subject-path: dist/veil.exe
 
       - name: Build Microsoft Store MSIX package
-        if: ${{ vars.MSIX_IDENTITY_NAME != '' && vars.MSIX_PUBLISHER != '' }}
         shell: pwsh
         run: |
+          $id = if ('${{ vars.MSIX_IDENTITY_NAME }}') { '${{ vars.MSIX_IDENTITY_NAME }}' } else { 'MiguelPadrino.VeilLiveWallpaper' }
+          $pub = if ('${{ vars.MSIX_PUBLISHER }}') { '${{ vars.MSIX_PUBLISHER }}' } else { 'CN=CCE6967C-F9D4-4823-9D40-F3AA51C09A1D' }
           $display = if ('${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}') { '${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}' } else { 'Miguel Padrino' }
           pwsh -NoProfile -File scripts/build-msix.ps1 `
-            -IdentityName "${{ vars.MSIX_IDENTITY_NAME }}" `
-            -Publisher "${{ vars.MSIX_PUBLISHER }}" `
+            -IdentityName "$id" `
+            -Publisher "$pub" `
             -PublisherDisplayName "$display"
 
       - name: Upload Store MSIX artifact
-        if: ${{ vars.MSIX_IDENTITY_NAME != '' && vars.MSIX_PUBLISHER != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: veil-store-msix

@@ -2,8 +2,8 @@ param(
     [string]$BinaryPath = "target\release\veil.exe",
     [string]$OutDir = "dist",
     [string]$Version = "",
-    [string]$IdentityName = "MiguelPadrino.Veil",
-    [string]$Publisher = "CN=Miguel Padrino",
+    [string]$IdentityName = "MiguelPadrino.VeilLiveWallpaper",
+    [string]$Publisher = "CN=CCE6967C-F9D4-4823-9D40-F3AA51C09A1D",
     [string]$PublisherDisplayName = "Miguel Padrino",
     [switch]$SelfSign
 )

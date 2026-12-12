@@ -1,46 +1,55 @@
 # Microsoft Store Submission Guide (MSIX)
 
-Veil packages as a pure **MSIX (`runFullTrust`)** desktop application. Once your Microsoft Partner Center submission passes certification, Microsoft re-signs the `.msix` with a Microsoft-trusted Store certificate so users get **0 SmartScreen warnings**, automatic Store updates, and **Miguel Padrino** as the verified Publisher Display Name at **\$0 cost** for Individual accounts.
+**Reserved Product Name:** `Veil Live Wallpaper`  
+**Store ID:** `9PPDXZKHJGNN`  
+**Package/Identity/Name:** `MiguelPadrino.VeilLiveWallpaper`  
+**Package/Identity/Publisher:** `CN=CCE6967C-F9D4-4823-9D40-F3AA51C09A1D`  
+**Publisher Display Name:** `Miguel Padrino`  
+**Package Family Name (PFN):** `MiguelPadrino.VeilLiveWallpaper_wq9278293spd4`
 
-## 1. Create a Free Individual Partner Center Account
+Veil packages as a pure **MSIX (`runFullTrust`)** desktop application. Microsoft re-signs the `.msix` upon Store ingestion with a Microsoft-trusted certificate so users install with **0 SmartScreen warnings** and automatic Store updates.
 
-1. Sign up at [Microsoft Partner Center](https://partner.microsoft.com/dashboard) using an **Individual** developer account (zero registration fee; verified via government photo ID + mobile selfie).
-2. Set your **Publisher Display Name** to your personal name (e.g., `Miguel Padrino`) during registration.
-3. Reserve the app name **Veil** under **Apps and games -> New product -> MSIX or PWA app**.
+## Build the Store-Ready `.msix`
 
-## 2. Copy Your Package Identity Values
+### Local Build (PowerShell)
 
-In Partner Center under **Product Management -> Product identity**, copy:
-
-- **Package/Identity/Name** (e.g., `12345MiguelPadrino.Veil`)
-- **Package/Identity/Publisher** (looks like `CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX`)
-- **Package/Properties/PublisherDisplayName** (e.g., `Miguel Padrino`)
-
-## 3. Build the Store-Ready `.msix`
-
-### Option A — Automated via GitHub Actions (`release.yml`)
-
-In your GitHub repository **Settings -> Secrets and variables -> Actions -> Variables**, add:
-
-- `MSIX_IDENTITY_NAME` = `<Package/Identity/Name>`
-- `MSIX_PUBLISHER` = `<Package/Identity/Publisher>`
-- `MSIX_PUBLISHER_DISPLAY_NAME` = `Miguel Padrino`
-
-Every tagged release (`v*`) will then output an unsigned `.msix` workflow artifact named `veil-store-msix` (ready to upload directly to Partner Center) alongside the portable `veil.exe` and SLSA attestation on the GitHub Release.
-
-### Option B — Local Build (PowerShell)
+The verified Partner Center identity values are configured as defaults in [scripts/build-msix.ps1](../scripts/build-msix.ps1):
 
 ```powershell
 cargo build --locked --release
-pwsh -NoProfile -File .\scripts\build-msix.ps1 `
-  -IdentityName "<Package/Identity/Name>" `
-  -Publisher "<Package/Identity/Publisher>" `
-  -PublisherDisplayName "Miguel Padrino"
+pwsh -NoProfile -File .\scripts\build-msix.ps1
 ```
 
-This creates `dist\veil-<version>-x64.msix`. Do **not** upload a `-SelfSign` build to Partner Center; Partner Center signs MSIX uploads automatically with Microsoft's Store certificate. To test sideloading locally before submission, pass `-SelfSign` and install the generated test certificate into `LocalMachine\TrustedPeople`.
+Output: `dist\veil-<version>-x64.msix` (unsigned — **required** for Partner Center; do not pass `-SelfSign` for Store uploads).
 
-## 4. Partner Center Submission Answers
+### Automated via GitHub Actions
+
+Every tagged release (`v*`) in `.github/workflows/release.yml` automatically builds the Store-ready `.msix` artifact (`veil-store-msix`) alongside the portable `veil.exe` and SLSA build provenance attestation.
+
+## Partner Center Submission Answers
+
+### Store Listing Copy
+
+- **Short description:**
+  > Ultra-lightweight native Windows 11/10 live wallpaper engine (4.27 MB hibernated).
+
+- **Description:**
+  > Veil Live Wallpaper plays hardware-decoded 4K video wallpapers on Windows 10 and Windows 11 directly behind desktop icons without browsers, Unity runtimes, or heavy background overhead.
+  >
+  > Built in native Rust on Win32, Windows Media Foundation (NV12), Direct3D 11 Video Processor, and DirectComposition, Veil keeps video frames in GPU memory from decode to presentation and pauses automatically after 3 seconds whenever a maximized or fullscreen window covers the monitor—releasing the video decoder and trimming memory down to ~4.3 MB Working Set and 0% GPU.
+  >
+  > Right-click the emerald ring tray icon to pick any local video (.mp4, .mkv, .mov, .wmv), switch scaling modes (Cover, Contain, Fill), choose target monitor, pause on battery, or toggle Start with Windows.
+
+- **Product features:**
+  - Zero-copy hardware NVDEC / DXVA video pipeline (`IMFSourceReader` -> `ID3D11VideoProcessor` -> `DirectComposition`)
+  - Auto-hibernation after 3s behind maximized or fullscreen windows (~4.27 MB RAM, 0% GPU)
+  - Event-driven desktop occlusion detection (`SetWinEventHook`) with zero idle polling
+  - Windows 11 Raised Desktop (`Progman`) and classic `WorkerW` support with Explorer restart recovery
+  - Per-monitor DPI aware tray app with Cover, Contain, and Fill scaling modes
+
+- **Search terms:** `live wallpaper`, `video wallpaper`, `4k wallpaper`, `lightweight wallpaper`, `animated wallpaper`, `rust`, `desktop background`
+
+- **Support / Privacy Policy URL:** `https://veil.miguelpadrino.com`
 
 ### `runFullTrust` Capability Justification
 
@@ -51,4 +60,4 @@ Paste this when Partner Center asks why Veil declares `runFullTrust`:
 ### Privacy & Capabilities Notes
 
 - **Network / Telemetry:** None. Veil operates 100% offline on local video files (`%APPDATA%\veil\config.json`).
-- **Start with Windows (`StartupTask`):** Packaged MSIX builds automatically switch the system tray **Start with Windows** toggle from `HKCU\...\Run` to `Windows.ApplicationModel.StartupTask` (`TaskId="VeilStartup"`), compliant with Store Policy 10.1.
+- **Start with Windows (`StartupTask`):** Packaged MSIX builds automatically use `Windows.ApplicationModel.StartupTask` (`TaskId="VeilStartup"`) for the tray **Start with Windows** toggle, compliant with Store Policy 10.1.

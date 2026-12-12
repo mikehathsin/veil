@@ -13,7 +13,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Veil</DisplayName>
+    <DisplayName>Veil Live Wallpaper</DisplayName>
     <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -36,7 +36,7 @@
       EntryPoint="Windows.FullTrustApplication">
 
       <uap:VisualElements
-        DisplayName="Veil"
+        DisplayName="Veil Live Wallpaper"
         Description="Ultra-lightweight native Windows 11/10 live wallpaper engine powered by Media Foundation and DirectComposition."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -53,7 +53,7 @@
           <uap5:StartupTask
             TaskId="VeilStartup"
             Enabled="false"
-            DisplayName="Veil" />
+            DisplayName="Veil Live Wallpaper" />
         </uap5:Extension>
 
         <uap5:Extension
