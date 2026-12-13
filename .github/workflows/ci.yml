@@ -13,6 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Install x86 target
+        shell: pwsh
+        run: rustup target add i686-pc-windows-msvc
+
       - name: Show Rust toolchain
         shell: pwsh
         run: |
@@ -23,14 +27,20 @@ jobs:
         shell: pwsh
         run: cargo test --locked
 
-      - name: Run Clippy
+      - name: Run Clippy (x64 & x86)
         shell: pwsh
-        run: cargo clippy --locked --all-targets -- -D warnings
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --target i686-pc-windows-msvc --all-targets -- -D warnings
 
-      - name: Build release binary
+      - name: Build release binaries (x64 & x86)
         shell: pwsh
-        run: cargo build --locked --release
+        run: |
+          cargo build --locked --release
+          cargo build --locked --release --target i686-pc-windows-msvc
 
-      - name: Verify MSIX packaging (dry run)
+      - name: Verify MSIX packaging (dry run, x64 & x86)
         shell: pwsh
-        run: pwsh -NoProfile -File scripts/build-msix.ps1
+        run: |
+          pwsh -NoProfile -File scripts/build-msix.ps1 -BinaryPath target/release/veil.exe -Arch x64
+          pwsh -NoProfile -File scripts/build-msix.ps1 -BinaryPath target/i686-pc-windows-msvc/release/veil.exe -Arch x86

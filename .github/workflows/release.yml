@@ -22,39 +22,62 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Install x86 target
+        shell: pwsh
+        run: rustup target add i686-pc-windows-msvc
+
       - name: Run tests
         shell: pwsh
         run: cargo test --locked
 
-      - name: Run Clippy
+      - name: Run Clippy (x64 & x86)
         shell: pwsh
-        run: cargo clippy --locked --all-targets -- -D warnings
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --target i686-pc-windows-msvc --all-targets -- -D warnings
 
-      - name: Build standalone release binary
+      - name: Build standalone release binaries (x64 & x86)
         shell: pwsh
-        run: cargo build --locked --release
+        run: |
+          cargo build --locked --release
+          cargo build --locked --release --target i686-pc-windows-msvc
 
-      - name: Package binary and SHA-256 checksum
+      - name: Package binaries and SHA-256 checksums
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist -Force | Out-Null
           Copy-Item target/release/veil.exe dist/veil.exe -Force
-          $hash = (Get-FileHash dist/veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  veil.exe" | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
+          Copy-Item target/i686-pc-windows-msvc/release/veil.exe dist/veil-x86.exe -Force
+          $hashX64 = (Get-FileHash dist/veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $hashX86 = (Get-FileHash dist/veil-x86.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          @(
+            "$hashX64  veil.exe"
+            "$hashX86  veil-x86.exe"
+          ) | Set-Content -Path dist/SHA256SUMS.txt -Encoding ascii
           Get-Content dist/SHA256SUMS.txt
 
       - name: Generate SLSA build provenance attestation
         uses: actions/attest@v4
         with:
-          subject-path: dist/veil.exe
+          subject-path: |
+            dist/veil.exe
+            dist/veil-x86.exe
 
-      - name: Build Microsoft Store MSIX package
+      - name: Build Microsoft Store MSIX packages (x64 & x86)
         shell: pwsh
         run: |
           $id = if ('${{ vars.MSIX_IDENTITY_NAME }}') { '${{ vars.MSIX_IDENTITY_NAME }}' } else { 'MiguelPadrino.VeilLiveWallpaper' }
           $pub = if ('${{ vars.MSIX_PUBLISHER }}') { '${{ vars.MSIX_PUBLISHER }}' } else { 'CN=CCE6967C-F9D4-4823-9D40-F3AA51C09A1D' }
           $display = if ('${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}') { '${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}' } else { 'Miguel Padrino' }
           pwsh -NoProfile -File scripts/build-msix.ps1 `
+            -BinaryPath "target/release/veil.exe" `
+            -Arch "x64" `
+            -IdentityName "$id" `
+            -Publisher "$pub" `
+            -PublisherDisplayName "$display"
+          pwsh -NoProfile -File scripts/build-msix.ps1 `
+            -BinaryPath "target/i686-pc-windows-msvc/release/veil.exe" `
+            -Arch "x86" `
             -IdentityName "$id" `
             -Publisher "$pub" `
             -PublisherDisplayName "$display"
@@ -102,6 +125,6 @@ jobs:
           '@.Replace('__TAG__', $tag).Replace('__SHA256__', $shaLine)
           $notes | Set-Content -Path dist/RELEASE_NOTES.md -Encoding utf8
 
-          gh release create $tag dist/veil.exe dist/SHA256SUMS.txt `
+          gh release create $tag dist/veil.exe dist/veil-x86.exe dist/SHA256SUMS.txt `
             --title "Veil $tag" `
             --notes-file dist/RELEASE_NOTES.md

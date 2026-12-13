@@ -254,7 +254,7 @@ impl TrayIcon {
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
         nid.uCallbackMessage = WM_VEIL_TRAY;
         nid.hIcon = self.icon;
-        write_wide(&mut nid.szTip, tooltip);
+        nid.szTip = encode_wide(tooltip);
 
         unsafe {
             if Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
@@ -273,7 +273,7 @@ impl TrayIcon {
         }
         let mut nid = self.base_nid();
         nid.uFlags = NIF_TIP | NIF_SHOWTIP;
-        write_wide(&mut nid.szTip, tooltip);
+        nid.szTip = encode_wide(tooltip);
         unsafe {
             let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
         }
@@ -286,8 +286,8 @@ impl TrayIcon {
         let mut nid = self.base_nid();
         nid.uFlags = NIF_INFO;
         nid.dwInfoFlags = NIIF_INFO;
-        write_wide(&mut nid.szInfoTitle, title);
-        write_wide(&mut nid.szInfo, body);
+        nid.szInfoTitle = encode_wide(title);
+        nid.szInfo = encode_wide(body);
         unsafe {
             let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
         }
@@ -456,11 +456,12 @@ impl Drop for TrayIcon {
     }
 }
 
-fn write_wide<const N: usize>(buf: &mut [u16; N], text: &str) {
-    buf.fill(0);
+fn encode_wide<const N: usize>(text: &str) -> [u16; N] {
+    let mut buf = [0u16; N];
     for (dst, src) in buf.iter_mut().take(N.saturating_sub(1)).zip(text.encode_utf16()) {
         *dst = src;
     }
+    buf
 }
 
 #[cfg(test)]

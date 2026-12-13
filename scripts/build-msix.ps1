@@ -5,6 +5,8 @@ param(
     [string]$IdentityName = "MiguelPadrino.VeilLiveWallpaper",
     [string]$Publisher = "CN=CCE6967C-F9D4-4823-9D40-F3AA51C09A1D",
     [string]$PublisherDisplayName = "Miguel Padrino",
+    [ValidateSet("x64", "x86", "arm64")]
+    [string]$Arch = "x64",
     [switch]$SelfSign
 )
 
@@ -72,7 +74,7 @@ try {
     }
     New-Item -ItemType Directory -Path $resolvedOut -Force | Out-Null
 
-    $stageDir = Join-Path $resolvedOut "msix-stage"
+    $stageDir = Join-Path $resolvedOut "msix-stage-$Arch"
     if (Test-Path $stageDir) {
         Remove-Item $stageDir -Recurse -Force
     }
@@ -86,6 +88,7 @@ try {
         Replace("__IDENTITY_NAME__", [System.Security.SecurityElement]::Escape($IdentityName)).
         Replace("__PUBLISHER__", [System.Security.SecurityElement]::Escape($Publisher)).
         Replace("__VERSION__", [System.Security.SecurityElement]::Escape($Version)).
+        Replace("__ARCH__", [System.Security.SecurityElement]::Escape($Arch)).
         Replace("__PUBLISHER_DISPLAY_NAME__", [System.Security.SecurityElement]::Escape($PublisherDisplayName))
 
     $manifestPath = Join-Path $stageDir "AppxManifest.xml"
@@ -104,7 +107,7 @@ try {
         Remove-Item $priConfig -Force -ErrorAction SilentlyContinue
     }
 
-    $msixPath = Join-Path $resolvedOut "veil-$Version-x64.msix"
+    $msixPath = Join-Path $resolvedOut "veil-$Version-$Arch.msix"
     if (Test-Path $msixPath) {
         Remove-Item $msixPath -Force
     }

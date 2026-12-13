@@ -623,7 +623,7 @@ pub fn run(opts: CliOptions) -> Result<()> {
         SetWindowLongPtrW(
             host_hwnd,
             GWLP_USERDATA,
-            (&mut *state as *mut AppState) as isize,
+            (&mut *state as *mut AppState) as _,
         );
     }
 

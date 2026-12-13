@@ -12,8 +12,8 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, EnumWindows, FindWindowExW, FindWindowW,
-    GetWindowLongPtrW, IsWindow, RegisterClassExW, SendMessageTimeoutW, SetLayeredWindowAttributes,
-    SetParent, SetWindowLongPtrW, SetWindowPos, ShowWindow, CS_HREDRAW, CS_VREDRAW, GWL_EXSTYLE,
+    GetWindowLongW, IsWindow, RegisterClassExW, SendMessageTimeoutW, SetLayeredWindowAttributes,
+    SetParent, SetWindowLongW, SetWindowPos, ShowWindow, CS_HREDRAW, CS_VREDRAW, GWL_EXSTYLE,
     GWL_STYLE, HWND_TOP, LWA_ALPHA, SMTO_NORMAL, SWP_FRAMECHANGED, SWP_HIDEWINDOW, SWP_NOACTIVATE,
     SW_HIDE, SW_SHOWNOACTIVATE, WNDCLASSEXW, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN,
     WS_CLIPSIBLINGS, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW,
@@ -97,7 +97,7 @@ pub fn discover_desktop_target() -> Result<DesktopTarget> {
     // Ensure Explorer spawns its WorkerW layer.
     spawn_workerw(progman, 0xD, 0x1);
 
-    let progman_ex = unsafe { GetWindowLongPtrW(progman, GWL_EXSTYLE) } as u32;
+    let progman_ex = unsafe { GetWindowLongW(progman, GWL_EXSTYLE) } as u32;
     let defview = find_child_opt(Some(progman), None, w!("SHELLDLL_DefView"));
     let child_workerw = find_child_opt(Some(progman), None, w!("WorkerW"));
 
@@ -261,12 +261,12 @@ impl WallpaperWindow {
             SetParent(self.hwnd, self.target.parent)
                 .map_err(|e| VeilError::Win32("SetParent", e))?;
 
-            let cur_style = GetWindowLongPtrW(self.hwnd, GWL_STYLE) as u32;
+            let cur_style = GetWindowLongW(self.hwnd, GWL_STYLE) as u32;
             let drop_bits = (WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_BORDER | WS_VISIBLE).0;
             let add_bits = (WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN).0
                 | if visible { WS_VISIBLE.0 } else { 0 };
             let next_style = (cur_style & !drop_bits) | add_bits;
-            SetWindowLongPtrW(self.hwnd, GWL_STYLE, next_style as isize);
+            SetWindowLongW(self.hwnd, GWL_STYLE, next_style as i32);
         }
 
         let (x, y, w, h) = self.map_monitor_to_parent(monitor);
