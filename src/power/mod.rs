@@ -126,6 +126,25 @@ impl PauseCoordinator {
         }
     }
 
+    pub fn localized_label(&self, s: &'static crate::i18n::Strings) -> &'static str {
+        let eff = self.effective_reasons();
+        if eff.is_empty() {
+            s.playing
+        } else if eff.contains(PauseReasons::MANUAL) {
+            s.paused_manual
+        } else if eff.contains(PauseReasons::SESSION_LOCKED) {
+            s.paused_locked
+        } else if eff.contains(PauseReasons::DISPLAY_OFF) {
+            s.paused_display_off
+        } else if eff.contains(PauseReasons::BATTERY) {
+            s.paused_battery
+        } else if eff.contains(PauseReasons::OCCLUDED) {
+            s.paused_occluded
+        } else {
+            s.paused_generic
+        }
+    }
+
     pub fn reason_names(&self) -> Vec<&'static str> {
         let eff = self.effective_reasons();
         let mut names = Vec::new();

@@ -88,7 +88,27 @@ code {
 }
 
 .header-mobile-actions {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-select {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 112px;
+}
+
+.lang-select:hover {
+  border-color: var(--ink);
 }
 
 .mobile-gh-link {
@@ -125,6 +145,13 @@ code {
   justify-content: center;
   gap: 5px;
   cursor: pointer;
+}
+
+@media (min-width: 769px) {
+  .mobile-gh-link,
+  .menu-toggle {
+    display: none;
+  }
 }
 
 .menu-line {
@@ -169,6 +196,7 @@ code {
   align-items: center;
   gap: 22px;
   flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .site-nav a {
@@ -1224,6 +1252,7 @@ code {
     top: 100%;
     left: 0;
     right: 0;
+    margin-left: 0;
     background: rgba(244, 247, 248, 0.97);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);

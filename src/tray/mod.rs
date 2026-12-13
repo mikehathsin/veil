@@ -1,6 +1,7 @@
 use crate::config::{Config, FitMode, PausePolicy};
 use crate::desktop::MonitorInfo;
 use crate::error::{Result, VeilError};
+use crate::i18n::{LanguageSetting, Strings};
 use crate::log_warn;
 use std::path::PathBuf;
 use windows::core::{w, HSTRING, PCWSTR, PWSTR};
@@ -45,6 +46,14 @@ pub const IDM_AUTOSTART: u32 = 1040;
 pub const IDM_QUIT: u32 = 1099;
 pub const IDM_MONITOR_BASE: u32 = 1100;
 pub const IDM_MONITOR_MAX: u32 = 1115;
+pub const IDM_LANG_AUTO: u32 = 1120;
+pub const IDM_LANG_EN: u32 = 1121;
+pub const IDM_LANG_ES: u32 = 1122;
+pub const IDM_LANG_PT: u32 = 1123;
+pub const IDM_LANG_FR: u32 = 1124;
+pub const IDM_LANG_DE: u32 = 1125;
+pub const IDM_LANG_JA: u32 = 1126;
+pub const IDM_LANG_ZH_HANS: u32 = 1127;
 
 const RUN_SUBKEY: PCWSTR = w!("Software\\Microsoft\\CurrentVersion\\Run");
 const RUN_VALUE: PCWSTR = w!("Veil");
@@ -204,13 +213,14 @@ pub fn set_autostart_enabled(enable: bool) -> Result<AutostartOutcome> {
     }
 }
 
-pub fn open_video_dialog(owner: HWND) -> Option<PathBuf> {
+pub fn open_video_dialog(owner: HWND, s: &Strings) -> Option<PathBuf> {
     let mut file_buf = [0u16; 1024];
-    let filter: Vec<u16> =
-        "Video Files (*.mp4;*.mkv;*.mov;*.webm;*.wmv)\0*.mp4;*.mkv;*.mov;*.webm;*.wmv\0All Files (*.*)\0*.*\0\0"
-            .encode_utf16()
-            .collect();
-    let title: Vec<u16> = "Select Live Wallpaper Video\0".encode_utf16().collect();
+    let filter_str = format!(
+        "{}\0*.mp4;*.mkv;*.mov;*.webm;*.wmv\0{}\0*.*\0\0",
+        s.dialog_filter_video, s.dialog_filter_all
+    );
+    let filter: Vec<u16> = filter_str.encode_utf16().collect();
+    let title: Vec<u16> = format!("{}\0", s.dialog_title).encode_utf16().collect();
 
     let mut ofn = OPENFILENAMEW {
         lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
@@ -300,6 +310,7 @@ impl TrayIcon {
         cfg: &Config,
         video_res: Option<(u32, u32)>,
         monitors: &[MonitorInfo],
+        s: &Strings,
     ) {
         unsafe {
             let Ok(menu) = CreatePopupMenu() else {
@@ -320,6 +331,13 @@ impl TrayIcon {
                 let _ = DestroyMenu(menu);
                 return;
             };
+            let Ok(lang_menu) = CreatePopupMenu() else {
+                let _ = DestroyMenu(mon_menu);
+                let _ = DestroyMenu(pause_menu);
+                let _ = DestroyMenu(fit_menu);
+                let _ = DestroyMenu(menu);
+                return;
+            };
 
             let header = if let Some((w, h)) = video_res {
                 format!("Veil — {status_label} ({w}x{h})")
@@ -330,9 +348,10 @@ impl TrayIcon {
             let _ = AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, &header_w);
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
 
-            let pause_text = if is_paused { w!("Resume") } else { w!("Pause") };
-            let _ = AppendMenuW(menu, MF_STRING, IDM_PAUSE_TOGGLE as usize, pause_text);
-            let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_VIDEO as usize, w!("Open Video..."));
+            let pause_text = HSTRING::from(if is_paused { s.resume } else { s.pause });
+            let _ = AppendMenuW(menu, MF_STRING, IDM_PAUSE_TOGGLE as usize, &pause_text);
+            let open_text = HSTRING::from(s.open_video);
+            let _ = AppendMenuW(menu, MF_STRING, IDM_OPEN_VIDEO as usize, &open_text);
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
 
             let check = |cond: bool| if cond { MF_STRING | MF_CHECKED } else { MF_STRING | MF_UNCHECKED };
@@ -341,47 +360,48 @@ impl TrayIcon {
                 fit_menu,
                 check(cfg.fit_mode == FitMode::Cover),
                 IDM_FIT_COVER as usize,
-                w!("Cover (Crop to Fill)"),
+                &HSTRING::from(s.fit_cover),
             );
             let _ = AppendMenuW(
                 fit_menu,
                 check(cfg.fit_mode == FitMode::Contain),
                 IDM_FIT_CONTAIN as usize,
-                w!("Contain (Letterbox)"),
+                &HSTRING::from(s.fit_contain),
             );
             let _ = AppendMenuW(
                 fit_menu,
                 check(cfg.fit_mode == FitMode::Fill),
                 IDM_FIT_FILL as usize,
-                w!("Fill (Stretch)"),
+                &HSTRING::from(s.fit_fill),
             );
-            let _ = AppendMenuW(menu, MF_POPUP, fit_menu.0 as usize, w!("Fit Mode"));
+            let _ = AppendMenuW(menu, MF_POPUP, fit_menu.0 as usize, &HSTRING::from(s.fit_mode));
 
             let _ = AppendMenuW(
                 pause_menu,
                 check(cfg.pause_policy == PausePolicy::Maximized),
                 IDM_PAUSE_MAXIMIZED as usize,
-                w!("Maximized & Fullscreen"),
+                &HSTRING::from(s.pause_maximized),
             );
             let _ = AppendMenuW(
                 pause_menu,
                 check(cfg.pause_policy == PausePolicy::Fullscreen),
                 IDM_PAUSE_FULLSCREEN as usize,
-                w!("Fullscreen Only"),
+                &HSTRING::from(s.pause_fullscreen),
             );
             let _ = AppendMenuW(
                 pause_menu,
                 check(cfg.pause_policy == PausePolicy::Never),
                 IDM_PAUSE_NEVER as usize,
-                w!("Never"),
+                &HSTRING::from(s.pause_never),
             );
-            let _ = AppendMenuW(menu, MF_POPUP, pause_menu.0 as usize, w!("Auto-Pause"));
+            let _ = AppendMenuW(menu, MF_POPUP, pause_menu.0 as usize, &HSTRING::from(s.auto_pause));
 
             if !monitors.is_empty() {
                 for mon in monitors.iter().take((IDM_MONITOR_MAX - IDM_MONITOR_BASE + 1) as usize) {
-                    let tag = if mon.is_primary { " [Primary]" } else { "" };
+                    let tag = if mon.is_primary { s.primary_tag } else { "" };
                     let label = format!(
-                        "Monitor {} ({}x{}){}",
+                        "{} {} ({}x{}){}",
+                        s.monitor_fmt_prefix,
                         mon.index + 1,
                         mon.width(),
                         mon.height(),
@@ -395,7 +415,7 @@ impl TrayIcon {
                         &label_w,
                     );
                 }
-                let _ = AppendMenuW(menu, MF_POPUP, mon_menu.0 as usize, w!("Monitor"));
+                let _ = AppendMenuW(menu, MF_POPUP, mon_menu.0 as usize, &HSTRING::from(s.monitor));
             } else {
                 let _ = DestroyMenu(mon_menu);
             }
@@ -404,16 +424,37 @@ impl TrayIcon {
                 menu,
                 check(cfg.pause_on_battery),
                 IDM_PAUSE_BATTERY as usize,
-                w!("Pause on Battery"),
+                &HSTRING::from(s.pause_on_battery),
             );
             let _ = AppendMenuW(
                 menu,
                 check(is_autostart_enabled()),
                 IDM_AUTOSTART as usize,
-                w!("Start with Windows"),
+                &HSTRING::from(s.start_with_windows),
             );
+
+            let lang_choices = [
+                (IDM_LANG_AUTO, LanguageSetting::Auto, s.language_auto),
+                (IDM_LANG_EN, LanguageSetting::En, "English"),
+                (IDM_LANG_ES, LanguageSetting::Es, "Español"),
+                (IDM_LANG_PT, LanguageSetting::Pt, "Português"),
+                (IDM_LANG_FR, LanguageSetting::Fr, "Français"),
+                (IDM_LANG_DE, LanguageSetting::De, "Deutsch"),
+                (IDM_LANG_JA, LanguageSetting::Ja, "日本語"),
+                (IDM_LANG_ZH_HANS, LanguageSetting::ZhHans, "简体中文"),
+            ];
+            for (cmd_id, variant, label) in lang_choices {
+                let _ = AppendMenuW(
+                    lang_menu,
+                    check(cfg.language == variant),
+                    cmd_id as usize,
+                    &HSTRING::from(label),
+                );
+            }
+            let _ = AppendMenuW(menu, MF_POPUP, lang_menu.0 as usize, &HSTRING::from(s.language));
+
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
-            let _ = AppendMenuW(menu, MF_STRING, IDM_QUIT as usize, w!("Quit"));
+            let _ = AppendMenuW(menu, MF_STRING, IDM_QUIT as usize, &HSTRING::from(s.quit));
 
             let mut pt = POINT::default();
             let _ = GetCursorPos(&mut pt);

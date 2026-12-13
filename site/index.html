@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -25,20 +25,29 @@
         <span class="brand-name">veil</span>
         <span class="brand-version">v0.1.0</span>
       </a>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#get-started" data-i18n="nav_get_started">Get Started</a>
+        <a href="#benchmarks" data-i18n="nav_benchmarks">Benchmarks</a>
+        <a href="#under-the-hood" data-i18n="nav_under_hood">Under the Hood</a>
+        <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
       <div class="header-mobile-actions">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ja">日本語</option>
+          <option value="zh-Hans">简体中文</option>
+        </select>
         <a class="mobile-gh-link" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
           <span class="menu-line" aria-hidden="true"></span>
           <span class="menu-line" aria-hidden="true"></span>
         </button>
       </div>
-      <nav id="site-nav" class="site-nav" aria-label="Primary">
-        <a href="#features">Features</a>
-        <a href="#get-started">Get Started</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#under-the-hood">Under the Hood</a>
-        <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
     </div>
   </header>
 
@@ -46,9 +55,9 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-eyebrow">Microsoft Store · Windows 10 &amp; 11 · Free &amp; Open Source</p>
-          <h1>Live wallpapers that stay out of your way.</h1>
-          <p class="hero-lead">
+          <p class="hero-eyebrow" data-i18n="hero_eyebrow">Microsoft Store · Windows 10 &amp; 11 · Free &amp; Open Source</p>
+          <h1 data-i18n="hero_title">Live wallpapers that stay out of your way.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
             Turn any local video into a smooth 4K live wallpaper for Windows. The moment you open a game, browser, or full-screen app, Veil automatically pauses itself — freeing your memory, GPU, and battery until your desktop is visible again.
           </p>
 
@@ -60,16 +69,16 @@
                 <rect x="1" y="8.8" width="6.2" height="6.2" rx="1"/>
                 <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="1"/>
               </svg>
-              <span>Get it from Microsoft Store</span>
+              <span data-i18n="cta_store">Get it from Microsoft Store</span>
             </a>
-            <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">Portable veil.exe (454 KB)</a>
-            <a class="btn btn-ghost" href="#under-the-hood">Under the hood &rarr;</a>
+            <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe" data-i18n="cta_portable">Portable veil.exe (454 KB)</a>
+            <a class="btn btn-ghost" href="#under-the-hood" data-i18n="cta_hood">Under the hood &rarr;</a>
           </div>
 
           <p class="hero-meta">
-            <span>Microsoft signed · 0 SmartScreen warnings</span>
-            <span>Windows 10/11 (x64)</span>
-            <span>100% offline &amp; free</span>
+            <span data-i18n="meta_signed">Microsoft signed · 0 SmartScreen warnings</span>
+            <span data-i18n="meta_arch">Windows 10/11 (x64 &amp; x86)</span>
+            <span data-i18n="meta_offline">100% offline &amp; free</span>
           </p>
         </div>
 
@@ -78,7 +87,7 @@
             <div class="stage-viewport" id="zstack-stage" data-state="playing">
               <div class="z-scene" aria-label="Interactive desktop preview showing Veil playing and auto-pausing">
                 <div class="z-layer z-workerw">
-                  <span class="z-tag">Static desktop fallback</span>
+                  <span class="z-tag" data-i18n="z_fallback">Static desktop fallback</span>
                 </div>
 
                 <div class="z-layer z-veil">
@@ -98,7 +107,7 @@
                     <ellipse cx="92" cy="54" rx="22" ry="12" fill="#2DD4BF" fill-opacity="0.22"/>
                     <ellipse cx="290" cy="162" rx="28" ry="16" fill="#2DD4BF" fill-opacity="0.18"/>
                   </svg>
-                  <span class="z-tag z-tag-light">Your 4K video wallpaper</span>
+                  <span class="z-tag z-tag-light" data-i18n="z_wallpaper">Your 4K video wallpaper</span>
                 </div>
 
                 <div class="z-layer z-defview">
@@ -107,7 +116,7 @@
                     <span></span><span></span><span></span>
                     <span></span><span></span><span></span>
                   </div>
-                  <span class="z-tag">Your desktop icons</span>
+                  <span class="z-tag" data-i18n="z_icons">Your desktop icons</span>
                 </div>
 
                 <div class="z-layer z-maximized" aria-hidden="true">
@@ -115,7 +124,7 @@
                     <span class="app-dot"></span>
                     <span class="app-dot"></span>
                     <span class="app-dot"></span>
-                    <span class="app-title">Your App or Game</span>
+                    <span class="app-title" data-i18n="z_app">Your App or Game</span>
                   </div>
                   <div class="app-body">
                     <div class="app-line w-70"></div>
@@ -128,24 +137,24 @@
 
             <div class="stage-controls">
               <div class="segmented" role="group" aria-label="Compositor state">
-                <button type="button" class="seg-btn is-active" data-zstate="playing" aria-pressed="true">Desktop visible</button>
-                <button type="button" class="seg-btn" data-zstate="hibernated" aria-pressed="false">Working or gaming</button>
+                <button type="button" class="seg-btn is-active" data-zstate="playing" aria-pressed="true" data-i18n="z_btn_desktop">Desktop visible</button>
+                <button type="button" class="seg-btn" data-zstate="hibernated" aria-pressed="false" data-i18n="z_btn_working">Working or gaming</button>
               </div>
               <dl class="readouts" aria-live="polite">
                 <div>
-                  <dt>Memory</dt>
+                  <dt data-i18n="z_lbl_ram">Memory</dt>
                   <dd id="readout-ram">162.7 MB</dd>
                 </div>
                 <div>
-                  <dt>GPU Load</dt>
+                  <dt data-i18n="z_lbl_gpu">GPU Load</dt>
                   <dd id="readout-gpu">0.7%</dd>
                 </div>
                 <div>
-                  <dt>Battery</dt>
+                  <dt data-i18n="z_lbl_battery">Battery</dt>
                   <dd id="readout-battery">Minimal</dd>
                 </div>
                 <div>
-                  <dt>Status</dt>
+                  <dt data-i18n="z_lbl_status">Status</dt>
                   <dd id="readout-status">Playing smoothly</dd>
                 </div>
               </dl>
@@ -159,8 +168,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Designed for everyday Windows</h2>
-            <p class="section-sub">
+            <h2 data-i18n="feat_title">Designed for everyday Windows</h2>
+            <p class="section-sub" data-i18n="feat_sub">
               Everything you want from a live wallpaper — without the slowdowns, background clutter, or battery drain.
             </p>
           </div>
@@ -174,8 +183,8 @@
                 <rect x="14" y="4" width="4" height="16" rx="1"/>
               </svg>
             </div>
-            <h3>Pauses when you game or work</h3>
-            <p>
+            <h3 data-i18n="feat1_title">Pauses when you game or work</h3>
+            <p data-i18n="feat1_p">
               Automatically sleeps the moment any window covers your screen, keeping your FPS high and your fans quiet.
             </p>
           </article>
@@ -186,8 +195,8 @@
                 <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/>
               </svg>
             </div>
-            <h3>One tiny 454 KB file</h3>
-            <p>
+            <h3 data-i18n="feat2_title">One tiny 454 KB file</h3>
+            <p data-i18n="feat2_p">
               No bloated installers, no background updaters, and no embedded web browser. Just double-click and go.
             </p>
           </article>
@@ -199,8 +208,8 @@
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
               </svg>
             </div>
-            <h3>Quiet system tray controls</h3>
-            <p>
+            <h3 data-i18n="feat3_title">Quiet system tray controls</h3>
+            <p data-i18n-html="feat3_p_html">
               Right-click the Veil tray icon anytime to swap videos, adjust fit mode (<code>Cover</code>, <code>Contain</code>, <code>Fill</code>), pick a monitor, or start with Windows.
             </p>
           </article>
@@ -211,8 +220,8 @@
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
             </div>
-            <h3>Private &amp; 100% offline</h3>
-            <p>
+            <h3 data-i18n="feat4_title">Private &amp; 100% offline</h3>
+            <p data-i18n="feat4_p">
               Zero accounts, zero ads, zero telemetry, and zero network requests. Your videos and settings stay on your PC.
             </p>
           </article>
@@ -224,8 +233,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Up and running in 30 seconds</h2>
-            <p class="section-sub">
+            <h2 data-i18n="qs_title">Up and running in 30 seconds</h2>
+            <p class="section-sub" data-i18n="qs_sub">
               Pick a video from your computer and let Veil handle the rest.
             </p>
           </div>
@@ -235,40 +244,40 @@
           <div class="qs-steps">
             <ol class="step-list">
               <li>
-                <strong>1. Install from Microsoft Store (recommended)</strong>
-                <p>Get <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper on Microsoft Store</a> — Microsoft-signed with zero SmartScreen warnings and automatic updates. Prefer portable? Grab <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.</p>
+                <strong data-i18n="qs1_t">1. Install from Microsoft Store (recommended)</strong>
+                <p data-i18n-html="qs1_p_html">Get <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper on Microsoft Store</a> — Microsoft-signed with zero SmartScreen warnings and automatic updates. Prefer portable? Grab <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.</p>
               </li>
               <li>
-                <strong>2. Open Veil and pick any video</strong>
-                <p>Choose any <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, or <code>.wmv</code> on your PC. Your wallpaper starts playing right away.</p>
+                <strong data-i18n="qs2_t">2. Open Veil and pick any video</strong>
+                <p data-i18n-html="qs2_p_html">Choose any <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, or <code>.wmv</code> on your PC. Your wallpaper starts playing right away.</p>
               </li>
               <li>
-                <strong>3. Customize from your taskbar</strong>
-                <p>Right-click the Veil icon in the system tray to change videos, pause on battery, choose a monitor, or enable <em>Start with Windows</em>.</p>
+                <strong data-i18n="qs3_t">3. Customize from your taskbar</strong>
+                <p data-i18n-html="qs3_p_html">Right-click the Veil icon in the system tray to change videos, pause on battery, choose a monitor, or enable <em>Start with Windows</em>.</p>
               </li>
             </ol>
           </div>
 
           <div class="qs-notes">
             <div class="store-note">
-              <strong>Signed on Microsoft Store</strong>
-              <p>The <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store release</a> carries Microsoft's trusted signature and installs cleanly with zero SmartScreen prompts. The portable GitHub Actions <code>veil.exe</code> remains unsigned and may show <em>More info</em> &rarr; <em>Run anyway</em> on first launch.</p>
+              <strong data-i18n="store_note_t">Signed on Microsoft Store</strong>
+              <p data-i18n-html="store_note_p_html">The <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store release</a> carries Microsoft's trusted signature and installs cleanly with zero SmartScreen prompts. The portable GitHub Actions <code>veil.exe</code> remains unsigned and may show <em>More info</em> &rarr; <em>Run anyway</em> on first launch.</p>
             </div>
 
             <div class="tips-card">
-              <h3>Good to know</h3>
+              <h3 data-i18n="tips_title">Good to know</h3>
               <ul class="clean-list">
                 <li>
-                  <strong>Formats supported</strong>
-                  <span>Works with local <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, and <code>.wmv</code> files using your PC's built-in Windows codecs.</span>
+                  <strong data-i18n="tip1_t">Formats supported</strong>
+                  <span data-i18n-html="tip1_p_html">Works with local <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, and <code>.wmv</code> files using your PC's built-in Windows codecs.</span>
                 </li>
                 <li>
-                  <strong>Muted by design</strong>
-                  <span>Wallpapers stay silent so they never talk over your music, games, or calls.</span>
+                  <strong data-i18n="tip2_t">Muted by design</strong>
+                  <span data-i18n="tip2_p">Wallpapers stay silent so they never talk over your music, games, or calls.</span>
                 </li>
                 <li>
-                  <strong>Laptop friendly</strong>
-                  <span>Can automatically pause whenever you unplug from AC power so battery life stays untouched.</span>
+                  <strong data-i18n="tip3_t">Laptop friendly</strong>
+                  <span data-i18n="tip3_p">Can automatically pause whenever you unplug from AC power so battery life stays untouched.</span>
                 </li>
               </ul>
             </div>
@@ -279,16 +288,16 @@
 
     <section id="under-the-hood" class="tech-divider">
       <div class="container">
-        <p class="tech-eyebrow">Under the Hood · For Engineers</p>
-        <h2>Built in pure Rust &amp; Win32 — here are the receipts.</h2>
-        <p class="tech-sub">
+        <p class="tech-eyebrow" data-i18n="tech_eyebrow">Under the Hood · For Engineers</p>
+        <h2 data-i18n="tech_title">Built in pure Rust &amp; Win32 — here are the receipts.</h2>
+        <p class="tech-sub" data-i18n="tech_sub">
           No Chromium, no Electron, no FFmpeg sidecar. Below is the measured telemetry, zero-copy DirectComposition architecture, trade-offs, and CLI reference.
         </p>
         <div class="tech-jumps" aria-label="Technical sections">
-          <a href="#benchmarks">Benchmarks</a>
-          <a href="#architecture">Architecture</a>
-          <a href="#tradeoffs">Trade-offs</a>
-          <a href="#cli">CLI &amp; Verification</a>
+          <a href="#benchmarks" data-i18n="jump_bench">Benchmarks</a>
+          <a href="#architecture" data-i18n="jump_arch">Architecture</a>
+          <a href="#tradeoffs" data-i18n="jump_trade">Trade-offs</a>
+          <a href="#cli" data-i18n="jump_cli">CLI &amp; Verification</a>
         </div>
       </div>
     </section>
@@ -297,14 +306,14 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Measured Benchmarks</h2>
-            <p class="section-sub">
+            <h2 data-i18n="bench_title">Measured Benchmarks</h2>
+            <p class="section-sub" data-i18n-html="bench_sub_html">
               4K 24 fps H.264 wallpaper playback and idle behavior compared against Lively Wallpaper 2.7.1.0 with <code>mpv</code> (<code>vo=gpu-next</code>, <code>hwdec=d3d11va</code>).
             </p>
           </div>
           <div class="segmented" role="tablist" aria-label="Benchmark scenario">
-            <button type="button" role="tab" class="seg-btn is-active" id="tab-paused" data-bench="paused" aria-selected="true">Paused (Hibernated)</button>
-            <button type="button" role="tab" class="seg-btn" id="tab-playing" data-bench="playing" aria-selected="false">Actively Playing (4K 24fps)</button>
+            <button type="button" role="tab" class="seg-btn is-active" id="tab-paused" data-bench="paused" aria-selected="true" data-i18n="bench_tab_paused">Paused (Hibernated)</button>
+            <button type="button" role="tab" class="seg-btn" id="tab-playing" data-bench="playing" aria-selected="false" data-i18n="bench_tab_playing">Actively Playing (4K 24fps)</button>
           </div>
         </div>
 
@@ -312,17 +321,17 @@
           <div class="bench-bars" id="bench-rows" aria-live="polite"></div>
 
           <aside class="env-panel" aria-label="Test environment">
-            <h3>Test Environment</h3>
+            <h3 data-i18n="env_title">Test Environment</h3>
             <dl class="env-list">
               <div><dt>CPU</dt><dd>AMD Ryzen 5 9600X (6C / 12T)</dd></div>
               <div><dt>GPU</dt><dd>NVIDIA GeForce RTX 5070 (32.0.16.2147)</dd></div>
               <div><dt>RAM</dt><dd>32 GB</dd></div>
-              <div><dt>Display</dt><dd>2560x1440 @ 179 Hz (125% DPI)</dd></div>
-              <div><dt>OS</dt><dd>Windows 11 Pro Build 26300</dd></div>
-              <div><dt>Workload</dt><dd>4K 3840x2160 @ 24 fps H.264 MP4 (127.4 MB, ~46 Mbps)</dd></div>
-              <div><dt>Cold start</dt><dd>239 ms to first GPU frame</dd></div>
+              <div><dt data-i18n="env_display">Display</dt><dd>2560x1440 @ 179 Hz (125% DPI)</dd></div>
+              <div><dt data-i18n="env_os">OS</dt><dd>Windows 11 Pro Build 26300</dd></div>
+              <div><dt data-i18n="env_workload">Workload</dt><dd>4K 3840x2160 @ 24 fps H.264 MP4 (127.4 MB, ~46 Mbps)</dd></div>
+              <div><dt data-i18n="env_cold">Cold start</dt><dd data-i18n="env_cold_val">239 ms to first GPU frame</dd></div>
             </dl>
-            <p class="env-note">
+            <p class="env-note" data-i18n-html="env_note_html">
               Measured via Windows <code>\GPU Engine(*)</code>, <code>\GPU Process Memory(*)</code>, and 12-core <code>TotalProcessorTime</code> counters. Raw JSON reports in <a href="https://github.com/mikehathsin/veil/tree/main/benchmarks" target="_blank" rel="noopener noreferrer">benchmarks/</a>.
             </p>
           </aside>
@@ -334,8 +343,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Zero-Copy Architecture</h2>
-            <p class="section-sub">
+            <h2 data-i18n="arch_title">Zero-Copy Architecture</h2>
+            <p class="section-sub" data-i18n="arch_sub">
               Frames stay inside GPU memory from NVDEC decode through DirectComposition presentation, with zero pixel readback and zero idle polling.
             </p>
           </div>
@@ -345,28 +354,28 @@
           <li class="pipe-step">
             <span class="pipe-num">1</span>
             <h3><code>IMFSourceReader</code> (NV12)</h3>
-            <p>
+            <p data-i18n-html="pipe1_p_html">
               Hardware NVDEC decodes directly into GPU <code>NV12</code> textures via <code>MF_SOURCE_READER_D3D_MANAGER</code>. Audio streams are disabled at the reader level.
             </p>
           </li>
           <li class="pipe-step">
             <span class="pipe-num">2</span>
             <h3><code>ID3D11VideoProcessor</code></h3>
-            <p>
+            <p data-i18n-html="pipe2_p_html">
               Fixed-function GPU hardware handles BT.709-to-RGB full-range color conversion and <code>Cover</code>, <code>Contain</code>, or <code>Fill</code> aspect scaling with zero 3D shader compilation.
             </p>
           </li>
           <li class="pipe-step">
             <span class="pipe-num">3</span>
-            <h3><code>DirectComposition</code> SwapChain</h3>
-            <p>
+            <h3 data-i18n="pipe3_t"><code>DirectComposition</code> SwapChain</h3>
+            <p data-i18n-html="pipe3_p_html">
               Blits into a 2-buffer <code>DXGI_SWAP_EFFECT_FLIP_DISCARD</code> swapchain bound to <code>IDCompositionVisual</code> inside Windows 11 Raised <code>Progman</code> (with classic <code>WorkerW</code> fallback).
             </p>
           </li>
           <li class="pipe-step">
             <span class="pipe-num">4</span>
-            <h3>Event-Driven Hibernation</h3>
-            <p>
+            <h3 data-i18n="pipe4_t">Event-Driven Hibernation</h3>
+            <p data-i18n-html="pipe4_p_html">
               <code>SetWinEventHook</code>, session lock, and display power events trigger pause with zero timers. After 3s paused, Veil drops the decoder, trims VRAM via <code>IDXGIDevice3::Trim()</code>, and trims working-set RAM while keeping the last frame on screen.
             </p>
           </li>
@@ -378,8 +387,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Honest Trade-offs</h2>
-            <p class="section-sub">
+            <h2 data-i18n="trade_title">Honest Trade-offs</h2>
+            <p class="section-sub" data-i18n="trade_sub">
               Veil trades general-purpose web and shader extensibility for minimal system overhead.
             </p>
           </div>
@@ -387,45 +396,45 @@
 
         <div class="tradeoff-split">
           <div class="tradeoff-col">
-            <h3>What you gain</h3>
+            <h3 data-i18n="gain_col">What you gain</h3>
             <ul class="clean-list">
               <li>
-                <strong>4.27 MB idle footprint</strong>
-                <span>Working Set drops 95.9x and VRAM drops 9.3x whenever you work in maximized windows.</span>
+                <strong data-i18n="gain1_t">4.27 MB idle footprint</strong>
+                <span data-i18n="gain1_p">Working Set drops 95.9x and VRAM drops 9.3x whenever you work in maximized windows.</span>
               </li>
               <li>
-                <strong>Single 454 KB static executable</strong>
-                <span>Built with <code>+crt-static</code>: no installer, no .NET runtime, no <code>VCRUNTIME140.dll</code>, no sidecar processes.</span>
+                <strong data-i18n="gain2_t">Single 454 KB static executable</strong>
+                <span data-i18n-html="gain2_p_html">Built with <code>+crt-static</code>: no installer, no .NET runtime, no <code>VCRUNTIME140.dll</code>, no sidecar processes.</span>
               </li>
               <li>
-                <strong>239 ms cold start to first frame</strong>
-                <span>Half the GPU 3D engine usage of shader-based players while actively playing 4K video.</span>
+                <strong data-i18n="gain3_t">239 ms cold start to first frame</strong>
+                <span data-i18n="gain3_p">Half the GPU 3D engine usage of shader-based players while actively playing 4K video.</span>
               </li>
               <li>
-                <strong>Zero idle polling and Explorer recovery</strong>
-                <span>Event-driven hooks wake only on window/session transitions and automatically reattach if <code>explorer.exe</code> restarts.</span>
+                <strong data-i18n="gain4_t">Zero idle polling and Explorer recovery</strong>
+                <span data-i18n-html="gain4_p_html">Event-driven hooks wake only on window/session transitions and automatically reattach if <code>explorer.exe</code> restarts.</span>
               </li>
             </ul>
           </div>
 
           <div class="tradeoff-col tradeoff-col-right">
-            <h3>What you trade off</h3>
+            <h3 data-i18n="trade_col">What you trade off</h3>
             <ul class="clean-list">
               <li>
-                <strong>Local video files only</strong>
-                <span>No WebGL, HTML, Unity apps, GLSL shaders, or live YouTube streams — Lively and Wallpaper Engine cover those.</span>
+                <strong data-i18n="trade1_t">Local video files only</strong>
+                <span data-i18n="trade1_p">No WebGL, HTML, Unity apps, GLSL shaders, or live YouTube streams — Lively and Wallpaper Engine cover those.</span>
               </li>
               <li>
-                <strong>Muted by design</strong>
-                <span>Audio streams are skipped during demuxing; there is no desktop audio visualizer or volume mixer.</span>
+                <strong data-i18n="trade2_t">Muted by design</strong>
+                <span data-i18n="trade2_p">Audio streams are skipped during demuxing; there is no desktop audio visualizer or volume mixer.</span>
               </li>
               <li>
-                <strong>OS Media Foundation codecs</strong>
-                <span>Relies on Windows hardware/store codecs (H.264, HEVC, AV1, VP9) rather than bundling FFmpeg software decoders.</span>
+                <strong data-i18n="trade3_t">OS Media Foundation codecs</strong>
+                <span data-i18n="trade3_p">Relies on Windows hardware/store codecs (H.264, HEVC, AV1, VP9) rather than bundling FFmpeg software decoders.</span>
               </li>
               <li>
-                <strong>~150–250 ms wake latency</strong>
-                <span>Resuming after 3+ seconds of hibernation reopens <code>IMFSourceReader</code> and seeks back to your saved timestamp.</span>
+                <strong data-i18n="trade4_t">~150–250 ms wake latency</strong>
+                <span data-i18n-html="trade4_p_html">Resuming after 3+ seconds of hibernation reopens <code>IMFSourceReader</code> and seeks back to your saved timestamp.</span>
               </li>
             </ul>
           </div>
@@ -437,8 +446,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>CLI &amp; Release Verification</h2>
-            <p class="section-sub">
+            <h2 data-i18n="cli_title">CLI &amp; Release Verification</h2>
+            <p class="section-sub" data-i18n="cli_sub">
               Script headless launches, configure multi-monitor behavior from the terminal, or verify the binary hash before running.
             </p>
           </div>
@@ -447,66 +456,70 @@
         <div class="qs-grid">
           <div class="verify-stack">
             <div class="cli-panel">
-              <h3>Verify Release Checksum</h3>
-              <p class="verify-note">
+              <h3 data-i18n="verify_title">Verify Release Checksum</h3>
+              <p class="verify-note" data-i18n-html="verify_note_html">
                 Compare the SHA-256 digest of your downloaded <code>veil.exe</code> against the GitHub Actions release artifact before launching.
               </p>
 
               <div class="digest-bar" aria-label="SHA-256 checksum for veil.exe v0.1.0">
                 <span class="digest-label">SHA-256</span>
                 <code id="sha256-value" class="digest-code">23ff20d0a1d608e3e4c6514e8bf27317d8ace4d185f8f3b8c03ef80a3d8a81ea</code>
-                <button type="button" id="copy-sha-btn" class="copy-btn">Copy SHA-256</button>
+                <button type="button" id="copy-sha-btn" class="copy-btn" data-i18n="copy_sha">Copy SHA-256</button>
               </div>
 
               <div class="cmd-box">
                 <code id="ps-verify-cmd">(Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()</code>
-                <button type="button" id="copy-cmd-btn" class="copy-btn">Copy</button>
+                <button type="button" id="copy-cmd-btn" class="copy-btn" data-i18n="copy_cmd">Copy</button>
               </div>
 
               <div class="verify-links">
                 <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
-                <a class="btn btn-ghost" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">View source on GitHub &rarr;</a>
+                <a class="btn btn-ghost" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer" data-i18n="view_source">View source on GitHub &rarr;</a>
               </div>
             </div>
           </div>
 
           <div class="cli-panel">
-            <h3>CLI Flags</h3>
+            <h3 data-i18n="cli_flags_title">CLI Flags</h3>
             <table class="cli-table">
               <thead>
                 <tr>
-                  <th>Flag</th>
-                  <th>Options and default</th>
+                  <th data-i18n="cli_th_flag">Flag</th>
+                  <th data-i18n="cli_th_desc">Options and default</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td><code>[VIDEO_PATH]</code></td>
-                  <td>Optional path to <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, <code>.wmv</code></td>
+                  <td data-i18n-html="cli_r1_html">Optional path to <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, <code>.wmv</code></td>
                 </tr>
                 <tr>
                   <td><code>--fit</code></td>
-                  <td><code>cover</code> (default), <code>contain</code>, <code>fill</code></td>
+                  <td data-i18n-html="cli_r2_html"><code>cover</code> (default), <code>contain</code>, <code>fill</code></td>
                 </tr>
                 <tr>
                   <td><code>--pause-mode</code></td>
-                  <td><code>maximized</code> (default), <code>fullscreen</code>, <code>never</code></td>
+                  <td data-i18n-html="cli_r3_html"><code>maximized</code> (default), <code>fullscreen</code>, <code>never</code></td>
                 </tr>
                 <tr>
                   <td><code>--pause-on-battery</code></td>
-                  <td><code>true</code> (default), <code>false</code></td>
+                  <td data-i18n-html="cli_r4_html"><code>true</code> (default), <code>false</code></td>
                 </tr>
                 <tr>
                   <td><code>--gpu</code></td>
-                  <td><code>default</code>, <code>low-power</code>, <code>high-perf</code></td>
+                  <td data-i18n-html="cli_r5_html"><code>default</code>, <code>low-power</code>, <code>high-perf</code></td>
                 </tr>
                 <tr>
                   <td><code>--monitor</code></td>
-                  <td>Zero-based monitor index (<code>0</code> primary)</td>
+                  <td data-i18n-html="cli_r6_html">Zero-based monitor index (<code>0</code> primary)</td>
+                </tr>
+                <tr>
+                  <td><code>--lang</code></td>
+                  <td data-i18n-html="cli_r7_html"><code>auto</code> (default), <code>en</code>, <code>es</code>, <code>pt</code>, <code>fr</code>, <code>de</code>, <code>ja</code>, <code>zh-hans</code></td>
                 </tr>
                 <tr>
                   <td><code>--console</code></td>
-                  <td>Mirror runtime logs to parent terminal</td>
+                  <td data-i18n="cli_r8">Mirror runtime logs to parent terminal</td>
                 </tr>
               </tbody>
             </table>
@@ -520,19 +533,20 @@
     <div class="container footer-inner">
       <div class="footer-left">
         <span>Veil v0.1.0</span>
-        <span>MIT License</span>
-        <span>Built by <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">Miguel Padrino</a></span>
+        <span data-i18n="footer_license">MIT License</span>
+        <span data-i18n-html="footer_built_html">Built by <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">Miguel Padrino</a></span>
       </div>
       <div class="footer-links">
         <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store</a>
         <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/mikehathsin/veil/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="https://github.com/mikehathsin/veil/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
-        <a href="/privacy">Privacy</a>
+        <a href="https://github.com/mikehathsin/veil/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_license_link">License</a>
+        <a href="/privacy" data-i18n="footer_privacy">Privacy</a>
       </div>
     </div>
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="/i18n.js?v=2" defer></script>
+  <script src="/app.js?v=2" defer></script>
 </body>
 </html>

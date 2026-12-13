@@ -1,72 +1,74 @@
 (() => {
-  const ZSTACK_STATES = {
+  const t = (key) => (window.VEIL_I18N ? window.VEIL_I18N.t(key) : key);
+
+  const ZSTACK_VALUES = {
     playing: {
       ram: "162.7 MB",
       gpu: "0.7%",
-      battery: "Minimal",
-      status: "Playing smoothly",
+      batteryKey: "z_play_battery",
+      statusKey: "z_play_status",
     },
     hibernated: {
       ram: "4.27 MB",
       gpu: "0%",
-      battery: "Zero",
-      status: "Auto-paused",
+      batteryKey: "z_idle_battery",
+      statusKey: "z_idle_status",
     },
   };
 
   const BENCHMARKS = {
     paused: [
       {
-        metric: "Working Set RAM",
-        delta: "95.9x less",
+        metricKey: "bm_ws_ram",
+        deltaKey: "bd_95_less",
         veilVal: 4.27,
         livelyVal: 409.5,
         veilText: "4.27 MB",
         livelyText: "409.50 MB",
       },
       {
-        metric: "Private Commit RAM",
-        delta: "6.33x less",
+        metricKey: "bm_commit_ram",
+        deltaKey: "bd_633_less",
         veilVal: 83.48,
         livelyVal: 528.56,
         veilText: "83.48 MB",
         livelyText: "528.56 MB",
       },
       {
-        metric: "Dedicated VRAM",
-        delta: "9.31x less",
+        metricKey: "bm_vram",
+        deltaKey: "bd_931_less",
         veilVal: 61.84,
         livelyVal: 575.98,
         veilText: "61.84 MB",
         livelyText: "575.98 MB",
       },
       {
-        metric: "Shared GPU Memory",
-        delta: "7.57x less",
+        metricKey: "bm_shared_gpu",
+        deltaKey: "bd_757_less",
         veilVal: 4.47,
         livelyVal: 33.85,
         veilText: "4.47 MB",
         livelyText: "33.85 MB",
       },
       {
-        metric: "OS Threads",
-        delta: "3.53x fewer",
+        metricKey: "bm_threads",
+        deltaKey: "bd_353_fewer",
         veilVal: 19,
         livelyVal: 67,
         veilText: "19",
         livelyText: "67",
       },
       {
-        metric: "Kernel Handles",
-        delta: "2.93x fewer",
+        metricKey: "bm_handles",
+        deltaKey: "bd_293_fewer",
         veilVal: 584,
         livelyVal: 1714,
         veilText: "584",
         livelyText: "1,714",
       },
       {
-        metric: "Disk Footprint",
-        delta: "1,394x smaller (static CRT)",
+        metricKey: "bm_disk",
+        deltaKey: "bd_1394_small",
         veilVal: 0.444,
         livelyVal: 619.39,
         veilText: "0.44 MB",
@@ -75,56 +77,56 @@
     ],
     playing: [
       {
-        metric: "Working Set RAM",
-        delta: "2.45x less",
+        metricKey: "bm_ws_ram",
+        deltaKey: "bd_245_less",
         veilVal: 162.72,
         livelyVal: 398.6,
         veilText: "162.72 MB",
         livelyText: "398.60 MB",
       },
       {
-        metric: "Private Commit RAM",
-        delta: "1.43x less",
+        metricKey: "bm_commit_ram",
+        deltaKey: "bd_143_less",
         veilVal: 341.99,
         livelyVal: 487.62,
         veilText: "341.99 MB",
         livelyText: "487.62 MB",
       },
       {
-        metric: "Dedicated VRAM",
-        delta: "2.51x less",
+        metricKey: "bm_vram",
+        deltaKey: "bd_251_less",
         veilVal: 217.51,
         livelyVal: 545.98,
         veilText: "217.51 MB",
         livelyText: "545.98 MB",
       },
       {
-        metric: "GPU 3D Engine",
-        delta: "1.87x less",
+        metricKey: "bm_gpu_3d",
+        deltaKey: "bd_187_less",
         veilVal: 0.706,
         livelyVal: 1.323,
         veilText: "0.706%",
         livelyText: "1.323%",
       },
       {
-        metric: "CPU Usage (12 threads)",
-        delta: "1.25x less",
+        metricKey: "bm_cpu",
+        deltaKey: "bd_125_less",
         veilVal: 0.151,
         livelyVal: 0.188,
         veilText: "0.151%",
         livelyText: "0.188%",
       },
       {
-        metric: "OS Threads",
-        delta: "2.80x fewer",
+        metricKey: "bm_threads",
+        deltaKey: "bd_280_fewer",
         veilVal: 25,
         livelyVal: 70,
         veilText: "25",
         livelyText: "70",
       },
       {
-        metric: "Kernel Handles",
-        delta: "2.67x fewer",
+        metricKey: "bm_handles",
+        deltaKey: "bd_267_fewer",
         veilVal: 643,
         livelyVal: 1717,
         veilText: "643",
@@ -133,33 +135,43 @@
     ],
   };
 
-  function wireZStackControls() {
+  let currentZMode = "playing";
+  let currentBenchMode = "paused";
+
+  function applyZStackState(mode) {
     const stage = document.getElementById("zstack-stage");
     const ram = document.getElementById("readout-ram");
     const gpu = document.getElementById("readout-gpu");
     const battery = document.getElementById("readout-battery");
     const status = document.getElementById("readout-status");
-    const buttons = document.querySelectorAll("[data-zstate]");
+    const data = ZSTACK_VALUES[mode];
+    if (!stage || !data) return;
 
+    currentZMode = mode;
+    stage.setAttribute("data-state", mode);
+    ram.textContent = data.ram;
+    gpu.textContent = data.gpu;
+    battery.textContent = t(data.batteryKey);
+    status.textContent = t(data.statusKey);
+  }
+
+  function wireZStackControls() {
+    const stage = document.getElementById("zstack-stage");
+    const buttons = document.querySelectorAll("[data-zstate]");
     if (!stage || buttons.length === 0) return;
 
+    applyZStackState(currentZMode);
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const mode = btn.getAttribute("data-zstate");
-        const data = ZSTACK_STATES[mode];
-        if (!data) return;
+        if (!ZSTACK_VALUES[mode]) return;
 
-        stage.setAttribute("data-state", mode);
         buttons.forEach((other) => {
           const active = other === btn;
           other.classList.toggle("is-active", active);
           other.setAttribute("aria-pressed", String(active));
         });
-
-        ram.textContent = data.ram;
-        gpu.textContent = data.gpu;
-        battery.textContent = data.battery;
-        status.textContent = data.status;
+        applyZStackState(mode);
       });
     });
   }
@@ -169,6 +181,7 @@
     const rows = BENCHMARKS[mode];
     if (!container || !rows) return;
 
+    currentBenchMode = mode;
     container.replaceChildren();
     rows.forEach((row) => {
       const maxVal = Math.max(row.veilVal, row.livelyVal, 0.001);
@@ -182,10 +195,10 @@
       head.className = "bench-row-head";
       const title = document.createElement("span");
       title.className = "bench-metric";
-      title.textContent = row.metric;
+      title.textContent = t(row.metricKey);
       const delta = document.createElement("span");
       delta.className = "bench-delta";
-      delta.textContent = row.delta;
+      delta.textContent = t(row.deltaKey);
       head.append(title, delta);
 
       const veilTrack = document.createElement("div");
@@ -229,7 +242,7 @@
     const tabs = document.querySelectorAll("[data-bench]");
     if (tabs.length === 0) return;
 
-    renderBenchmarkRows("paused");
+    renderBenchmarkRows(currentBenchMode);
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         const mode = tab.getAttribute("data-bench");
@@ -245,7 +258,7 @@
     });
   }
 
-  function wireCopyButton(buttonId, sourceId, idleLabel) {
+  function wireCopyButton(buttonId, sourceId, idleKey) {
     const btn = document.getElementById(buttonId);
     const src = document.getElementById(sourceId);
     if (!btn || !src) return;
@@ -256,14 +269,14 @@
 
       try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = "Copied";
+        btn.textContent = t("copied");
         window.setTimeout(() => {
-          btn.textContent = idleLabel;
+          btn.textContent = t(idleKey);
         }, 1800);
       } catch {
-        btn.textContent = "Select text";
+        btn.textContent = t("select_text");
         window.setTimeout(() => {
-          btn.textContent = idleLabel;
+          btn.textContent = t(idleKey);
         }, 1800);
       }
     });
@@ -303,6 +316,13 @@
   wireMobileNav();
   wireZStackControls();
   wireBenchmarkTabs();
-  wireCopyButton("copy-sha-btn", "sha256-value", "Copy SHA-256");
-  wireCopyButton("copy-cmd-btn", "ps-verify-cmd", "Copy");
+  wireCopyButton("copy-sha-btn", "sha256-value", "copy_sha");
+  wireCopyButton("copy-cmd-btn", "ps-verify-cmd", "copy_cmd");
+
+  if (window.VEIL_I18N) {
+    window.VEIL_I18N.onChange(() => {
+      applyZStackState(currentZMode);
+      renderBenchmarkRows(currentBenchMode);
+    });
+  }
 })();

@@ -4,6 +4,7 @@ use crate::desktop::{enumerate_monitors, MonitorInfo};
 use crate::error::{Result, VeilError};
 use crate::graphics::compositor::DCompCompositor;
 use crate::graphics::device::GpuDevice;
+use crate::i18n::{self, LanguageSetting};
 use crate::media::reader_engine::{ReaderVideoEngine, WM_VEIL_MEDIA_EVENT};
 use crate::power::monitor::{
     is_monitor_occluded, is_on_battery, SessionPowerWatcher, WinEventWatcher,
@@ -12,9 +13,11 @@ use crate::power::monitor::{
 use crate::power::{PauseCoordinator, PauseReasons};
 use crate::tray::{
     is_autostart_enabled, is_packaged, open_video_dialog, set_autostart_enabled, AutostartOutcome,
-    TrayIcon, IDM_AUTOSTART, IDM_FIT_CONTAIN, IDM_FIT_COVER, IDM_FIT_FILL, IDM_MONITOR_BASE,
-    IDM_MONITOR_MAX, IDM_OPEN_VIDEO, IDM_PAUSE_BATTERY, IDM_PAUSE_FULLSCREEN,
-    IDM_PAUSE_MAXIMIZED, IDM_PAUSE_NEVER, IDM_PAUSE_TOGGLE, IDM_QUIT, WM_VEIL_TRAY,
+    TrayIcon, IDM_AUTOSTART, IDM_FIT_CONTAIN, IDM_FIT_COVER, IDM_FIT_FILL, IDM_LANG_AUTO,
+    IDM_LANG_DE, IDM_LANG_EN, IDM_LANG_ES, IDM_LANG_FR, IDM_LANG_JA, IDM_LANG_PT,
+    IDM_LANG_ZH_HANS, IDM_MONITOR_BASE, IDM_MONITOR_MAX, IDM_OPEN_VIDEO, IDM_PAUSE_BATTERY,
+    IDM_PAUSE_FULLSCREEN, IDM_PAUSE_MAXIMIZED, IDM_PAUSE_NEVER, IDM_PAUSE_TOGGLE, IDM_QUIT,
+    WM_VEIL_TRAY,
 };
 use crate::{log_error, log_info, log_warn};
 use serde::Serialize;
@@ -120,6 +123,10 @@ struct AppState {
 }
 
 impl AppState {
+    fn strings(&self) -> &'static i18n::Strings {
+        i18n::strings(self.config.language.resolve())
+    }
+
     fn active_monitor(&mut self) {
         let monitors = enumerate_monitors();
         if let Some(m) = monitors
@@ -172,13 +179,14 @@ impl AppState {
     }
 
     fn refresh_tray_tooltip(&self) {
+        let s = self.strings();
         let tel = self.media.telemetry();
-        let mut tip = format!("Veil — {}", self.pause_coord.summary_label());
+        let mut tip = format!("Veil — {}", self.pause_coord.localized_label(s));
         if tel.video_width > 0 && tel.video_height > 0 {
             tip.push_str(&format!(" ({}x{})", tel.video_width, tel.video_height));
         }
         if let Some(ref err) = tel.last_error {
-            tip = format!("Veil — Error: {err}");
+            tip = format!("Veil — {}: {err}", s.error_prefix);
         }
         self.tray.set_tooltip(&tip);
     }
@@ -252,7 +260,7 @@ impl AppState {
                 }
             }
             IDM_OPEN_VIDEO => {
-                if let Some(path) = open_video_dialog(self.host_hwnd) {
+                if let Some(path) = open_video_dialog(self.host_hwnd, self.strings()) {
                     self.load_video(&path);
                 }
             }
@@ -290,19 +298,34 @@ impl AppState {
             }
             IDM_AUTOSTART => {
                 let next = !is_autostart_enabled();
+                let s = self.strings();
                 match set_autostart_enabled(next) {
                     Ok(AutostartOutcome::DisabledByUser) => {
-                        self.tray.show_balloon(
-                            "Veil",
-                            "Startup was disabled in Windows Settings > Apps > Startup.",
-                        );
+                        self.tray.show_balloon("Veil", s.startup_disabled_by_user);
                     }
                     Ok(AutostartOutcome::DisabledByPolicy) => {
-                        self.tray.show_balloon("Veil", "Startup is blocked by system policy.");
+                        self.tray
+                            .show_balloon("Veil", s.startup_disabled_by_policy);
                     }
                     Ok(_) => {}
                     Err(e) => log_warn!("Failed toggling autostart: {}", e),
                 }
+            }
+            IDM_LANG_AUTO..=IDM_LANG_ZH_HANS => {
+                self.config.language = match id {
+                    IDM_LANG_EN => LanguageSetting::En,
+                    IDM_LANG_ES => LanguageSetting::Es,
+                    IDM_LANG_PT => LanguageSetting::Pt,
+                    IDM_LANG_FR => LanguageSetting::Fr,
+                    IDM_LANG_DE => LanguageSetting::De,
+                    IDM_LANG_JA => LanguageSetting::Ja,
+                    IDM_LANG_ZH_HANS => LanguageSetting::ZhHans,
+                    _ => LanguageSetting::Auto,
+                };
+                if let Err(e) = self.config.save() {
+                    log_warn!("Failed saving language setting: {}", e);
+                }
+                self.refresh_tray_tooltip();
             }
             id if (IDM_MONITOR_BASE..=IDM_MONITOR_MAX).contains(&id) => {
                 let idx = (id - IDM_MONITOR_BASE) as usize;
@@ -384,12 +407,14 @@ unsafe extern "system" fn host_wndproc(
                     None
                 };
                 let monitors = enumerate_monitors();
+                let s = state.strings();
                 state.tray.show_context_menu(
-                    state.pause_coord.summary_label(),
+                    state.pause_coord.localized_label(s),
                     state.pause_coord.is_paused(),
                     &state.config,
                     res,
                     &monitors,
+                    s,
                 );
             }
             LRESULT(0)
@@ -602,7 +627,8 @@ pub fn run(opts: CliOptions) -> Result<()> {
         start_instant,
     )?;
 
-    let tray = TrayIcon::new(host_hwnd, "Veil — Starting...")?;
+    let s = i18n::strings(config.language.resolve());
+    let tray = TrayIcon::new(host_hwnd, s.starting)?;
 
     let mut state = Box::new(AppState {
         host_hwnd,
@@ -636,18 +662,13 @@ pub fn run(opts: CliOptions) -> Result<()> {
         .video_path
         .clone()
         .filter(|p| p.is_file())
-        .or_else(|| open_video_dialog(host_hwnd));
+        .or_else(|| open_video_dialog(host_hwnd, s));
 
     if let Some(path) = initial_path {
         state.load_video(&path);
     } else {
-        state
-            .tray
-            .set_tooltip("Veil — No video loaded (right-click to open)");
-        state.tray.show_balloon(
-            "Veil",
-            "Running in the system tray. Right-click the icon to choose a video.",
-        );
+        state.tray.set_tooltip(s.no_video_tooltip);
+        state.tray.show_balloon("Veil", s.tray_running_balloon);
         state.write_status_snapshot();
     }
 

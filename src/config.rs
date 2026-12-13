@@ -1,4 +1,5 @@
 use crate::error::{Result, VeilError};
+use crate::i18n::LanguageSetting;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -39,6 +40,7 @@ pub struct Config {
     pub pause_on_battery: bool,
     pub gpu_preference: GpuPreference,
     pub monitor_index: usize,
+    pub language: LanguageSetting,
 }
 
 impl Default for Config {
@@ -50,6 +52,7 @@ impl Default for Config {
             pause_on_battery: true,
             gpu_preference: GpuPreference::Default,
             monitor_index: 0,
+            language: LanguageSetting::Auto,
         }
     }
 }
@@ -93,6 +96,7 @@ pub struct CliOptions {
     pub pause_on_battery: Option<bool>,
     pub gpu_preference: Option<GpuPreference>,
     pub monitor_index: Option<usize>,
+    pub language: Option<LanguageSetting>,
     pub console: bool,
     pub status_file: Option<PathBuf>,
     pub show_help: bool,
@@ -174,6 +178,22 @@ where
                     .map_err(|_| VeilError::Config(format!("Invalid --monitor: {}", val.as_ref())))?;
                 opts.monitor_index = Some(idx);
             }
+            "--lang" => {
+                let val = iter
+                    .next()
+                    .ok_or_else(|| VeilError::Config("Missing value for --lang".into()))?;
+                opts.language = Some(match val.as_ref().to_ascii_lowercase().as_str() {
+                    "auto" => LanguageSetting::Auto,
+                    "en" => LanguageSetting::En,
+                    "es" => LanguageSetting::Es,
+                    "pt" => LanguageSetting::Pt,
+                    "fr" => LanguageSetting::Fr,
+                    "de" => LanguageSetting::De,
+                    "ja" => LanguageSetting::Ja,
+                    "zh-hans" | "zh" => LanguageSetting::ZhHans,
+                    other => return Err(VeilError::Config(format!("Invalid --lang: {other}"))),
+                });
+            }
             "--status-file" => {
                 let val = iter
                     .next()
@@ -216,6 +236,9 @@ pub fn apply_cli_overrides(cfg: &mut Config, opts: &CliOptions) {
     if let Some(mon) = opts.monitor_index {
         cfg.monitor_index = mon;
     }
+    if let Some(lang) = opts.language {
+        cfg.language = lang;
+    }
 }
 
 pub fn help_text() -> &'static str {
@@ -230,6 +253,7 @@ pub fn help_text() -> &'static str {
        --pause-on-battery <true|false>           Pause when on battery (default: true)\n\
        --gpu <default|low-power|high-perf>       DXGI adapter preference (default: default)\n\
        --monitor <index>                         Target monitor index (default: 0 primary)\n\
+       --lang <auto|en|es|pt|fr|de|ja|zh-hans>   UI language (default: auto)\n\
        --console                                 Mirror logs to stderr\n\
        --status-file <path>                      Write JSON telemetry snapshot\n\
        -h, --help                                Show this help\n"
@@ -254,6 +278,8 @@ mod tests {
             "high-perf",
             "--monitor",
             "1",
+            "--lang",
+            "es",
             "--console",
             "--status-file",
             "status.json",
@@ -265,6 +291,7 @@ mod tests {
         assert_eq!(opts.pause_on_battery, Some(false));
         assert_eq!(opts.gpu_preference, Some(GpuPreference::HighPerformance));
         assert_eq!(opts.monitor_index, Some(1));
+        assert_eq!(opts.language, Some(LanguageSetting::Es));
         assert!(opts.console);
         assert_eq!(opts.status_file, Some(PathBuf::from("status.json")));
         assert!(!opts.show_help);
@@ -285,6 +312,7 @@ mod tests {
             pause_on_battery: false,
             gpu_preference: GpuPreference::LowPower,
             monitor_index: 2,
+            language: LanguageSetting::Pt,
         };
         let json = serde_json::to_string(&cfg).unwrap();
         let back: Config = serde_json::from_str(&json).unwrap();
@@ -294,5 +322,6 @@ mod tests {
         assert_eq!(back.pause_on_battery, cfg.pause_on_battery);
         assert_eq!(back.gpu_preference, cfg.gpu_preference);
         assert_eq!(back.monitor_index, cfg.monitor_index);
+        assert_eq!(back.language, cfg.language);
     }
 }

@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body data-page="privacy">
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand" aria-label="Veil home">
@@ -20,20 +20,29 @@
         <span class="brand-name">veil</span>
         <span class="brand-version">v0.1.0</span>
       </a>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="/#features" data-i18n="nav_features">Features</a>
+        <a href="/#get-started" data-i18n="nav_get_started">Get Started</a>
+        <a href="/#benchmarks" data-i18n="nav_benchmarks">Benchmarks</a>
+        <a href="/#under-the-hood" data-i18n="nav_under_hood">Under the Hood</a>
+        <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
       <div class="header-mobile-actions">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ja">日本語</option>
+          <option value="zh-Hans">简体中文</option>
+        </select>
         <a class="mobile-gh-link" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
           <span class="menu-line" aria-hidden="true"></span>
           <span class="menu-line" aria-hidden="true"></span>
         </button>
       </div>
-      <nav id="site-nav" class="site-nav" aria-label="Primary">
-        <a href="/#features">Features</a>
-        <a href="/#get-started">Get Started</a>
-        <a href="/#benchmarks">Benchmarks</a>
-        <a href="/#under-the-hood">Under the Hood</a>
-        <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
     </div>
   </header>
 
@@ -42,44 +51,44 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h1>Privacy Policy — Veil Live Wallpaper</h1>
-            <p class="section-sub">Last updated: December 12, 2026</p>
+            <h1 data-i18n="priv_h1">Privacy Policy — Veil Live Wallpaper</h1>
+            <p class="section-sub" data-i18n="priv_updated">Last updated: December 12, 2026</p>
           </div>
         </div>
 
         <div class="tradeoff-split">
           <div class="tradeoff-col">
-            <h3>Data Collection &amp; Network</h3>
+            <h3 data-i18n="priv_col1">Data Collection &amp; Network</h3>
             <ul class="clean-list">
               <li>
-                <strong>Zero data collection</strong>
-                <span>Veil Live Wallpaper collects, stores, and transmits zero personal information, usage telemetry, crash analytics, or device identifiers.</span>
+                <strong data-i18n="priv_c1_1_t">Zero data collection</strong>
+                <span data-i18n="priv_c1_1_p">Veil Live Wallpaper collects, stores, and transmits zero personal information, usage telemetry, crash analytics, or device identifiers.</span>
               </li>
               <li>
-                <strong>100% offline execution</strong>
-                <span>The desktop application makes zero outbound or inbound network requests and includes no advertising networks or third-party tracking SDKs.</span>
+                <strong data-i18n="priv_c1_2_t">100% offline execution</strong>
+                <span data-i18n="priv_c1_2_p">The desktop application makes zero outbound or inbound network requests and includes no advertising networks or third-party tracking SDKs.</span>
               </li>
               <li>
-                <strong>No account required</strong>
-                <span>No sign-in, license server, or cloud synchronization is used.</span>
+                <strong data-i18n="priv_c1_3_t">No account required</strong>
+                <span data-i18n="priv_c1_3_p">No sign-in, license server, or cloud synchronization is used.</span>
               </li>
             </ul>
           </div>
 
           <div class="tradeoff-col tradeoff-col-right">
-            <h3>Local Files &amp; Permissions</h3>
+            <h3 data-i18n="priv_col2">Local Files &amp; Permissions</h3>
             <ul class="clean-list">
               <li>
-                <strong>User-selected media</strong>
-                <span>Veil only reads local video files explicitly selected by you via the standard Windows file picker or CLI arguments.</span>
+                <strong data-i18n="priv_c2_1_t">User-selected media</strong>
+                <span data-i18n="priv_c2_1_p">Veil only reads local video files explicitly selected by you via the standard Windows file picker or CLI arguments.</span>
               </li>
               <li>
-                <strong>Local configuration &amp; diagnostics</strong>
-                <span>Settings (video path, fit mode, auto-pause policy, monitor selection) are stored locally in <code>%APPDATA%\veil\config.json</code>, with optional local logs in <code>%LOCALAPPDATA%\veil\veil.log</code>.</span>
+                <strong data-i18n="priv_c2_2_t">Local configuration &amp; diagnostics</strong>
+                <span data-i18n-html="priv_c2_2_html">Settings (video path, fit mode, auto-pause policy, monitor selection) are stored locally in <code>%APPDATA%\veil\config.json</code>, with optional local logs in <code>%LOCALAPPDATA%\veil\veil.log</code>.</span>
               </li>
               <li>
-                <strong>Support &amp; contact</strong>
-                <span>Questions or issues: <a href="https://github.com/mikehathsin/veil/issues" target="_blank" rel="noopener noreferrer">github.com/mikehathsin/veil/issues</a> or <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">miguelpadrino.com</a>.</span>
+                <strong data-i18n="priv_c2_3_t">Support &amp; contact</strong>
+                <span data-i18n-html="priv_c2_3_html">Questions or issues: <a href="https://github.com/mikehathsin/veil/issues" target="_blank" rel="noopener noreferrer">github.com/mikehathsin/veil/issues</a> or <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">miguelpadrino.com</a>.</span>
               </li>
             </ul>
           </div>
@@ -92,19 +101,20 @@
     <div class="container footer-inner">
       <div class="footer-left">
         <span>Veil v0.1.0</span>
-        <span>MIT License</span>
-        <span>Built by <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">Miguel Padrino</a></span>
+        <span data-i18n="footer_license">MIT License</span>
+        <span data-i18n-html="footer_built_html">Built by <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">Miguel Padrino</a></span>
       </div>
       <div class="footer-links">
-        <a href="/">Home</a>
+        <a href="/" data-i18n="footer_home">Home</a>
         <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store</a>
         <a href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/mikehathsin/veil/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="/privacy">Privacy</a>
+        <a href="/privacy" data-i18n="footer_privacy">Privacy</a>
       </div>
     </div>
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="/i18n.js" defer></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>

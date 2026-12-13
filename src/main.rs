@@ -5,6 +5,7 @@ mod config;
 mod desktop;
 mod error;
 mod graphics;
+mod i18n;
 mod log;
 mod media;
 mod power;
@@ -57,8 +58,15 @@ fn main() -> ExitCode {
         if opts.console {
             eprintln!("Veil fatal error: {e}");
         } else {
+            let lang = opts
+                .language
+                .unwrap_or_else(|| config::Config::load().language)
+                .resolve();
+            let s = i18n::strings(lang);
             show_error_dialog(&format!(
-                "Veil failed to start:\n\n{e}\n\nLog: {}",
+                "{}:\n\n{e}\n\n{}: {}",
+                s.fatal_start_failed,
+                s.fatal_log_label,
                 log::default_log_path().display()
             ));
         }
