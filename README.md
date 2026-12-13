@@ -2,7 +2,7 @@
 
 Ultra-lightweight, zero-copy live wallpaper engine for Windows 11 (24H2/25H2 Raised Desktop) and Windows 10, built in Rust directly on Win32, Media Foundation, Direct3D 11 Video Processor, and DirectComposition.
 
-**Website:** https://veil.miguelpadrino.com
+**Microsoft Store:** [Veil Live Wallpaper](https://apps.microsoft.com/detail/9PPDXZKHJGNN) · **Website:** https://veil.miguelpadrino.com
 
 ## Architecture
 
@@ -27,7 +27,13 @@ WallpaperWindow (WS_CHILD | WS_EX_LAYERED)
 - **3-Second Paused Hibernation:** After 3 seconds paused, Veil snapshots its timestamp, releases `IMFSourceReader` + `ID3D11VideoProcessor`, calls `IDXGIDevice3::Trim()`, and trims working-set pages (`SetProcessWorkingSetSize`), keeping the last frame visible on the desktop at ~4.3 MB RAM and 0.00% CPU/GPU.
 - **Self-Contained Binary:** `454.5 KB` (`0.444 MB`) single `.exe` with statically linked MSVC CRT (`+crt-static` — zero external DLLs or VC++ Redistributable required), zero telemetry, programmatic tray icon + context menu (`Pause/Resume`, `Open Video`, `Fit Mode`, `Auto-Pause`, `Monitor`, `Pause on Battery`, `Start with Windows`).
 
-## Quick Start (Prebuilt Release)
+## Quick Start
+
+### Option 1: Microsoft Store (Recommended)
+
+Install **[Veil Live Wallpaper](https://apps.microsoft.com/detail/9PPDXZKHJGNN)** from the Microsoft Store — Microsoft-signed with zero SmartScreen warnings and automatic updates.
+
+### Option 2: Portable Binary (GitHub Releases)
 
 1. Download `veil.exe` from [GitHub Releases](https://github.com/mikehathsin/veil/releases).
 2. *(Optional)* Verify SHA-256 against `SHA256SUMS.txt`:
@@ -35,7 +41,7 @@ WallpaperWindow (WS_CHILD | WS_EX_LAYERED)
    (Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
    ```
 3. Double-click `veil.exe` and select any local `.mp4` / `.mkv` / `.mov` / `.wmv` file (or pass the path via CLI).
-   > **SmartScreen note:** The binary is built cleanly on GitHub Actions from this repository, but it is not Authenticode-signed, so Windows SmartScreen may ask you to click **More info → Run anyway** on first launch.
+   > **SmartScreen note:** Direct `veil.exe` downloads from GitHub Releases are compiled cleanly on GitHub Actions from this repository, but are not Authenticode-signed, so Windows SmartScreen may ask you to click **More info → Run anyway** on first launch. The Microsoft Store release installs with zero SmartScreen prompts.
 
 ## Project Structure
 
@@ -123,7 +129,7 @@ Measured via `scripts/benchmark.ps1` across Windows performance counters (`\GPU 
 ## Distribution & Code Signing
 
 - **Portable Binary (GitHub Releases):** Compiled cleanly on GitHub Actions (`+crt-static`, embedded PE `VS_VERSION_INFO` and icon, zero external DLLs) with SHA-256 checksums (`SHA256SUMS.txt`) and SLSA build provenance (`gh attestation verify veil.exe -R mikehathsin/veil`).
-- **Microsoft Store (`MSIX`):** Packageable via [scripts/build-msix.ps1](scripts/build-msix.ps1) with `runFullTrust` + `windows.startupTask` support; Microsoft re-signs Store MSIX submissions with its own trusted certificate so end users install with zero SmartScreen prompts. See [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md).
+- **Microsoft Store (`MSIX`):** **Live on Microsoft Store (`9PPDXZKHJGNN`)** — [Install Veil Live Wallpaper](https://apps.microsoft.com/detail/9PPDXZKHJGNN). Packaged via [scripts/build-msix.ps1](scripts/build-msix.ps1) with `runFullTrust` + `windows.startupTask` support; signed by Microsoft on Store ingestion so end users install with zero SmartScreen prompts. See [docs/STORE_SUBMISSION.md](docs/STORE_SUBMISSION.md).
 - **Code Signing Policy:** All official binaries are built reproducibly on GitHub Actions from public MIT-licensed source in `mikehathsin/veil`. Veil makes zero network connections, bundles no telemetry or third-party updaters, and publishes only maintainer-tagged releases.
 
 ## License

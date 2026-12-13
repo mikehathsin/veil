@@ -2,6 +2,7 @@
 
 **Reserved Product Name:** `Veil Live Wallpaper`  
 **Store ID:** `9PPDXZKHJGNN`  
+**Live Store URL:** https://apps.microsoft.com/detail/9PPDXZKHJGNN  
 **Package/Identity/Name:** `MiguelPadrino.VeilLiveWallpaper`  
 **Package/Identity/Publisher:** `CN=CCE6967C-F9D4-4823-9D40-F3AA51C09A1D`  
 **Publisher Display Name:** `Miguel Padrino`  

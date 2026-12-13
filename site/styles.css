@@ -244,6 +244,7 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 44px;
   padding: 0 18px;
   border-radius: 7px;
@@ -253,6 +254,12 @@ code {
   border: 1px solid transparent;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.btn-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .btn-primary {
@@ -1065,6 +1072,24 @@ code {
 }
 
 .smartscreen-note p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.store-note {
+  background: var(--teal-tint);
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.store-note strong {
+  color: var(--teal);
+  font-size: 0.9375rem;
+}
+
+.store-note p {
   margin: 4px 0 0;
   font-size: 0.875rem;
   color: var(--ink);

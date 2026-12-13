@@ -82,7 +82,7 @@ jobs:
           Ultra-lightweight standalone Windows 10/11 live wallpaper engine built in Rust (`IMFSourceReader` NV12 -> `ID3D11VideoProcessor` -> `DirectComposition` + Windows 11 Raised Desktop).
 
           ### Quick Start
-          1. Download `veil.exe` below (or install via Microsoft Store once published).
+          1. Download `veil.exe` below (or install the Microsoft-signed app from [Microsoft Store](https://apps.microsoft.com/detail/9PPDXZKHJGNN)).
           2. Verify checksum (PowerShell):
              ```powershell
              (Get-FileHash .\veil.exe -Algorithm SHA256).Hash.ToLowerInvariant()
