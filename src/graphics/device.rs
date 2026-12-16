@@ -11,8 +11,8 @@ use windows::Win32::Graphics::Direct3D11::{
     D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_SDK_VERSION,
 };
 use windows::Win32::Graphics::Dxgi::{
-    CreateDXGIFactory1, IDXGIAdapter1, IDXGIDevice, IDXGIFactory6, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
-    DXGI_GPU_PREFERENCE_MINIMUM_POWER,
+    CreateDXGIFactory1, IDXGIAdapter1, IDXGIDevice, IDXGIDevice1, IDXGIFactory6,
+    DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, DXGI_GPU_PREFERENCE_MINIMUM_POWER,
 };
 use windows::Win32::Media::MediaFoundation::{IMFDXGIDeviceManager, MFCreateDXGIDeviceManager};
 
@@ -104,6 +104,9 @@ impl GpuDevice {
                 .cast()
                 .map_err(|e| VeilError::D3D11("cast<ID3D11Multithread>", e))?;
             let _ = mt.SetMultithreadProtected(true);
+            if let Ok(dxgi1) = d3d_device.cast::<IDXGIDevice1>() {
+                let _ = dxgi1.SetMaximumFrameLatency(1);
+            }
         }
 
         let adapter_name = describe_adapter(&d3d_device);

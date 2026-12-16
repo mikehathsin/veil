@@ -1,4 +1,4 @@
-use crate::config::{Config, FitMode, PausePolicy};
+use crate::config::{Config, FitMode, MonitorMode, PausePolicy};
 use crate::desktop::MonitorInfo;
 use crate::error::{Result, VeilError};
 use crate::i18n::{LanguageSetting, Strings};
@@ -54,6 +54,18 @@ pub const IDM_LANG_FR: u32 = 1124;
 pub const IDM_LANG_DE: u32 = 1125;
 pub const IDM_LANG_JA: u32 = 1126;
 pub const IDM_LANG_ZH_HANS: u32 = 1127;
+pub const IDM_MON_MODE_SINGLE: u32 = 1130;
+pub const IDM_MON_MODE_DUPLICATE: u32 = 1131;
+pub const IDM_MON_MODE_SPAN: u32 = 1132;
+pub const IDM_MON_MODE_PER_MONITOR: u32 = 1133;
+pub const IDM_PER_MON_OPEN_BASE: u32 = 1200;
+pub const IDM_PER_MON_OPEN_MAX: u32 = 1215;
+pub const IDM_PER_MON_FIT_COVER_BASE: u32 = 1220;
+pub const IDM_PER_MON_FIT_COVER_MAX: u32 = 1235;
+pub const IDM_PER_MON_FIT_CONTAIN_BASE: u32 = 1240;
+pub const IDM_PER_MON_FIT_CONTAIN_MAX: u32 = 1255;
+pub const IDM_PER_MON_FIT_FILL_BASE: u32 = 1260;
+pub const IDM_PER_MON_FIT_FILL_MAX: u32 = 1275;
 
 const RUN_SUBKEY: PCWSTR = w!("Software\\Microsoft\\CurrentVersion\\Run");
 const RUN_VALUE: PCWSTR = w!("Veil");
@@ -396,7 +408,33 @@ impl TrayIcon {
             );
             let _ = AppendMenuW(menu, MF_POPUP, pause_menu.0 as usize, &HSTRING::from(s.auto_pause));
 
+            let _ = AppendMenuW(
+                mon_menu,
+                check(cfg.monitor_mode == MonitorMode::Single),
+                IDM_MON_MODE_SINGLE as usize,
+                &HSTRING::from(s.monitor_mode_single),
+            );
+            let _ = AppendMenuW(
+                mon_menu,
+                check(cfg.monitor_mode == MonitorMode::Duplicate),
+                IDM_MON_MODE_DUPLICATE as usize,
+                &HSTRING::from(s.monitor_mode_duplicate),
+            );
+            let _ = AppendMenuW(
+                mon_menu,
+                check(cfg.monitor_mode == MonitorMode::Span),
+                IDM_MON_MODE_SPAN as usize,
+                &HSTRING::from(s.monitor_mode_span),
+            );
+            let _ = AppendMenuW(
+                mon_menu,
+                check(cfg.monitor_mode == MonitorMode::PerMonitor),
+                IDM_MON_MODE_PER_MONITOR as usize,
+                &HSTRING::from(s.monitor_mode_per_monitor),
+            );
+
             if !monitors.is_empty() {
+                let _ = AppendMenuW(mon_menu, MF_SEPARATOR, 0, None);
                 for mon in monitors.iter().take((IDM_MONITOR_MAX - IDM_MONITOR_BASE + 1) as usize) {
                     let tag = if mon.is_primary { s.primary_tag } else { "" };
                     let label = format!(
@@ -408,17 +446,51 @@ impl TrayIcon {
                         tag
                     );
                     let label_w = HSTRING::from(label);
-                    let _ = AppendMenuW(
-                        mon_menu,
-                        check(cfg.monitor_index == mon.index),
-                        (IDM_MONITOR_BASE + mon.index as u32) as usize,
-                        &label_w,
-                    );
+                    let idx = mon.index as u32;
+                    if cfg.monitor_mode == MonitorMode::PerMonitor {
+                        if let Ok(sub) = CreatePopupMenu() {
+                            let _ = AppendMenuW(
+                                sub,
+                                MF_STRING,
+                                (IDM_PER_MON_OPEN_BASE + idx) as usize,
+                                &HSTRING::from(s.open_video),
+                            );
+                            let _ = AppendMenuW(sub, MF_SEPARATOR, 0, None);
+                            let fit = cfg.monitor_fit(mon.index);
+                            let _ = AppendMenuW(
+                                sub,
+                                check(fit == FitMode::Cover),
+                                (IDM_PER_MON_FIT_COVER_BASE + idx) as usize,
+                                &HSTRING::from(s.fit_cover),
+                            );
+                            let _ = AppendMenuW(
+                                sub,
+                                check(fit == FitMode::Contain),
+                                (IDM_PER_MON_FIT_CONTAIN_BASE + idx) as usize,
+                                &HSTRING::from(s.fit_contain),
+                            );
+                            let _ = AppendMenuW(
+                                sub,
+                                check(fit == FitMode::Fill),
+                                (IDM_PER_MON_FIT_FILL_BASE + idx) as usize,
+                                &HSTRING::from(s.fit_fill),
+                            );
+                            let _ = AppendMenuW(mon_menu, MF_POPUP, sub.0 as usize, &label_w);
+                        }
+                    } else {
+                        let _ = AppendMenuW(
+                            mon_menu,
+                            check(
+                                cfg.monitor_mode == MonitorMode::Single
+                                    && cfg.monitor_index == mon.index,
+                            ),
+                            (IDM_MONITOR_BASE + idx) as usize,
+                            &label_w,
+                        );
+                    }
                 }
-                let _ = AppendMenuW(menu, MF_POPUP, mon_menu.0 as usize, &HSTRING::from(s.monitor));
-            } else {
-                let _ = DestroyMenu(mon_menu);
             }
+            let _ = AppendMenuW(menu, MF_POPUP, mon_menu.0 as usize, &HSTRING::from(s.monitor));
 
             let _ = AppendMenuW(
                 menu,

@@ -60,10 +60,6 @@ impl PauseCoordinator {
         !self.effective_reasons().is_empty()
     }
 
-    pub fn is_manual_paused(&self) -> bool {
-        self.raw_reasons.contains(PauseReasons::MANUAL)
-    }
-
     pub fn set_reason(&mut self, flag: PauseReasons, active: bool) -> Option<bool> {
         let before = self.is_paused();
         if active {
@@ -77,12 +73,6 @@ impl PauseCoordinator {
         } else {
             None
         }
-    }
-
-    pub fn toggle_manual(&mut self) -> (bool, Option<bool>) {
-        let next_manual = !self.is_manual_paused();
-        let transition = self.set_reason(PauseReasons::MANUAL, next_manual);
-        (next_manual, transition)
     }
 
     pub fn set_policy(&mut self, policy: PausePolicy) -> Option<bool> {

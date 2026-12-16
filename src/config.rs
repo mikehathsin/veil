@@ -1,6 +1,7 @@
 use crate::error::{Result, VeilError};
 use crate::i18n::LanguageSetting;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
@@ -31,6 +32,23 @@ pub enum GpuPreference {
     HighPerformance,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum MonitorMode {
+    #[default]
+    Single,
+    Duplicate,
+    Span,
+    PerMonitor,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct MonitorConfig {
+    pub video_path: Option<PathBuf>,
+    pub fit_mode: Option<FitMode>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -40,6 +58,8 @@ pub struct Config {
     pub pause_on_battery: bool,
     pub gpu_preference: GpuPreference,
     pub monitor_index: usize,
+    pub monitor_mode: MonitorMode,
+    pub per_monitor: BTreeMap<String, MonitorConfig>,
     pub language: LanguageSetting,
 }
 
@@ -52,12 +72,38 @@ impl Default for Config {
             pause_on_battery: true,
             gpu_preference: GpuPreference::Default,
             monitor_index: 0,
+            monitor_mode: MonitorMode::Single,
+            per_monitor: BTreeMap::new(),
             language: LanguageSetting::Auto,
         }
     }
 }
 
 impl Config {
+    pub fn monitor_video(&self, idx: usize) -> Option<&PathBuf> {
+        self.per_monitor
+            .get(&idx.to_string())
+            .and_then(|mc| mc.video_path.as_ref())
+            .or(self.video_path.as_ref())
+    }
+
+    pub fn monitor_fit(&self, idx: usize) -> FitMode {
+        self.per_monitor
+            .get(&idx.to_string())
+            .and_then(|mc| mc.fit_mode)
+            .unwrap_or(self.fit_mode)
+    }
+
+    pub fn set_monitor_video(&mut self, idx: usize, path: PathBuf) {
+        let entry = self.per_monitor.entry(idx.to_string()).or_default();
+        entry.video_path = Some(path);
+    }
+
+    pub fn set_monitor_fit(&mut self, idx: usize, fit: FitMode) {
+        let entry = self.per_monitor.entry(idx.to_string()).or_default();
+        entry.fit_mode = Some(fit);
+    }
+
     pub fn config_path() -> PathBuf {
         if let Ok(appdata) = std::env::var("APPDATA") {
             PathBuf::from(appdata).join("veil").join("config.json")
@@ -96,10 +142,32 @@ pub struct CliOptions {
     pub pause_on_battery: Option<bool>,
     pub gpu_preference: Option<GpuPreference>,
     pub monitor_index: Option<usize>,
+    pub monitor_mode: Option<MonitorMode>,
+    pub monitor_videos: Vec<(usize, PathBuf)>,
+    pub monitor_fits: Vec<(usize, FitMode)>,
     pub language: Option<LanguageSetting>,
     pub console: bool,
     pub status_file: Option<PathBuf>,
     pub show_help: bool,
+}
+
+fn parse_fit_mode(raw: &str, flag: &str) -> Result<FitMode> {
+    match raw.to_ascii_lowercase().as_str() {
+        "cover" => Ok(FitMode::Cover),
+        "contain" => Ok(FitMode::Contain),
+        "fill" => Ok(FitMode::Fill),
+        other => Err(VeilError::Config(format!("Invalid {flag}: {other}"))),
+    }
+}
+
+fn parse_indexed_arg<'a>(raw: &'a str, flag: &str) -> Result<(usize, &'a str)> {
+    let (idx_str, val) = raw
+        .split_once('=')
+        .ok_or_else(|| VeilError::Config(format!("Expected <index>=<value> for {flag}: {raw}")))?;
+    let idx = idx_str
+        .parse::<usize>()
+        .map_err(|_| VeilError::Config(format!("Invalid monitor index in {flag}: {idx_str}")))?;
+    Ok((idx, val))
 }
 
 pub fn parse_args<I, S>(args: I) -> Result<CliOptions>
@@ -123,12 +191,7 @@ where
                 let val = iter
                     .next()
                     .ok_or_else(|| VeilError::Config("Missing value for --fit".into()))?;
-                opts.fit_mode = Some(match val.as_ref().to_ascii_lowercase().as_str() {
-                    "cover" => FitMode::Cover,
-                    "contain" => FitMode::Contain,
-                    "fill" => FitMode::Fill,
-                    other => return Err(VeilError::Config(format!("Invalid --fit: {other}"))),
-                });
+                opts.fit_mode = Some(parse_fit_mode(val.as_ref(), "--fit")?);
             }
             "--pause-mode" => {
                 let val = iter
@@ -177,6 +240,38 @@ where
                     .parse::<usize>()
                     .map_err(|_| VeilError::Config(format!("Invalid --monitor: {}", val.as_ref())))?;
                 opts.monitor_index = Some(idx);
+            }
+            "--monitor-mode" => {
+                let val = iter
+                    .next()
+                    .ok_or_else(|| VeilError::Config("Missing value for --monitor-mode".into()))?;
+                opts.monitor_mode = Some(match val.as_ref().to_ascii_lowercase().as_str() {
+                    "single" => MonitorMode::Single,
+                    "duplicate" => MonitorMode::Duplicate,
+                    "span" => MonitorMode::Span,
+                    "per-monitor" => MonitorMode::PerMonitor,
+                    other => {
+                        return Err(VeilError::Config(format!("Invalid --monitor-mode: {other}")))
+                    }
+                });
+            }
+            "--monitor-video" => {
+                let val = iter
+                    .next()
+                    .ok_or_else(|| VeilError::Config("Missing value for --monitor-video".into()))?;
+                let (idx, path) = parse_indexed_arg(val.as_ref(), "--monitor-video")?;
+                if path.is_empty() {
+                    return Err(VeilError::Config("Missing path in --monitor-video".into()));
+                }
+                opts.monitor_videos.push((idx, PathBuf::from(path)));
+            }
+            "--monitor-fit" => {
+                let val = iter
+                    .next()
+                    .ok_or_else(|| VeilError::Config("Missing value for --monitor-fit".into()))?;
+                let (idx, fit_raw) = parse_indexed_arg(val.as_ref(), "--monitor-fit")?;
+                let fit = parse_fit_mode(fit_raw, "--monitor-fit")?;
+                opts.monitor_fits.push((idx, fit));
             }
             "--lang" => {
                 let val = iter
@@ -236,6 +331,15 @@ pub fn apply_cli_overrides(cfg: &mut Config, opts: &CliOptions) {
     if let Some(mon) = opts.monitor_index {
         cfg.monitor_index = mon;
     }
+    if let Some(mode) = opts.monitor_mode {
+        cfg.monitor_mode = mode;
+    }
+    for (idx, path) in &opts.monitor_videos {
+        cfg.set_monitor_video(*idx, path.clone());
+    }
+    for (idx, fit) in &opts.monitor_fits {
+        cfg.set_monitor_fit(*idx, *fit);
+    }
     if let Some(lang) = opts.language {
         cfg.language = lang;
     }
@@ -248,15 +352,18 @@ pub fn help_text() -> &'static str {
        veil [OPTIONS] [VIDEO_PATH]\n\
      \n\
      OPTIONS:\n\
-       --fit <cover|contain|fill>                Video scaling mode (default: cover)\n\
-       --pause-mode <maximized|fullscreen|never> Auto-pause policy (default: maximized)\n\
-       --pause-on-battery <true|false>           Pause when on battery (default: true)\n\
-       --gpu <default|low-power|high-perf>       DXGI adapter preference (default: default)\n\
-       --monitor <index>                         Target monitor index (default: 0 primary)\n\
-       --lang <auto|en|es|pt|fr|de|ja|zh-hans>   UI language (default: auto)\n\
-       --console                                 Mirror logs to stderr\n\
-       --status-file <path>                      Write JSON telemetry snapshot\n\
-       -h, --help                                Show this help\n"
+       --fit <cover|contain|fill>                         Video scaling mode (default: cover)\n\
+       --pause-mode <maximized|fullscreen|never>          Auto-pause policy (default: maximized)\n\
+       --pause-on-battery <true|false>                    Pause when on battery (default: true)\n\
+       --gpu <default|low-power|high-perf>                DXGI adapter preference (default: default)\n\
+       --monitor <index>                                  Target monitor index (default: 0 primary)\n\
+       --monitor-mode <single|duplicate|span|per-monitor> Multi-monitor layout mode (default: single)\n\
+       --monitor-video <index>=<path>                     Per-monitor video override (repeatable)\n\
+       --monitor-fit <index>=<cover|contain|fill>         Per-monitor fit override (repeatable)\n\
+       --lang <auto|en|es|pt|fr|de|ja|zh-hans>            UI language (default: auto)\n\
+       --console                                          Mirror logs to stderr\n\
+       --status-file <path>                               Write JSON telemetry snapshot\n\
+       -h, --help                                         Show this help\n"
 }
 
 #[cfg(test)]
@@ -305,6 +412,14 @@ mod tests {
 
     #[test]
     fn config_json_roundtrip() {
+        let mut per_monitor = BTreeMap::new();
+        per_monitor.insert(
+            "1".to_string(),
+            MonitorConfig {
+                video_path: Some(PathBuf::from("D:\\wall\\side.mp4")),
+                fit_mode: Some(FitMode::Contain),
+            },
+        );
         let cfg = Config {
             video_path: Some(PathBuf::from("D:\\wall\\pond.mp4")),
             fit_mode: FitMode::Fill,
@@ -312,6 +427,8 @@ mod tests {
             pause_on_battery: false,
             gpu_preference: GpuPreference::LowPower,
             monitor_index: 2,
+            monitor_mode: MonitorMode::PerMonitor,
+            per_monitor,
             language: LanguageSetting::Pt,
         };
         let json = serde_json::to_string(&cfg).unwrap();
@@ -322,6 +439,58 @@ mod tests {
         assert_eq!(back.pause_on_battery, cfg.pause_on_battery);
         assert_eq!(back.gpu_preference, cfg.gpu_preference);
         assert_eq!(back.monitor_index, cfg.monitor_index);
+        assert_eq!(back.monitor_mode, cfg.monitor_mode);
+        assert_eq!(back.per_monitor, cfg.per_monitor);
         assert_eq!(back.language, cfg.language);
+        assert_eq!(back.monitor_video(0), cfg.video_path.as_ref());
+        assert_eq!(
+            back.monitor_video(1),
+            Some(&PathBuf::from("D:\\wall\\side.mp4"))
+        );
+        assert_eq!(back.monitor_fit(0), FitMode::Fill);
+        assert_eq!(back.monitor_fit(1), FitMode::Contain);
+    }
+
+    #[test]
+    fn legacy_config_json_defaults_multimonitor() {
+        let legacy = r#"{
+            "video_path": "C:\\videos\\legacy.mp4",
+            "fit_mode": "cover",
+            "monitor_index": 1
+        }"#;
+        let cfg: Config = serde_json::from_str(legacy).unwrap();
+        assert_eq!(cfg.monitor_mode, MonitorMode::Single);
+        assert!(cfg.per_monitor.is_empty());
+        assert_eq!(cfg.monitor_index, 1);
+    }
+
+    #[test]
+    fn parse_cli_multimonitor_flags() {
+        let args = [
+            "veil.exe",
+            "--monitor-mode",
+            "per-monitor",
+            "--monitor-video",
+            "0=C:\\v\\main.mp4",
+            "--monitor-video",
+            "1=D:\\v\\side=2.mp4",
+            "--monitor-fit",
+            "0=cover",
+            "--monitor-fit",
+            "1=contain",
+        ];
+        let opts = parse_args(args).unwrap();
+        assert_eq!(opts.monitor_mode, Some(MonitorMode::PerMonitor));
+        assert_eq!(
+            opts.monitor_videos,
+            vec![
+                (0, PathBuf::from("C:\\v\\main.mp4")),
+                (1, PathBuf::from("D:\\v\\side=2.mp4")),
+            ]
+        );
+        assert_eq!(
+            opts.monitor_fits,
+            vec![(0, FitMode::Cover), (1, FitMode::Contain)]
+        );
     }
 }

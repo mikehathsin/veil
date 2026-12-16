@@ -53,11 +53,20 @@ pub struct MediaTelemetry {
     pub last_error: Option<String>,
 }
 
+pub struct RenderTargetSpec {
+    pub swap_chain: IDXGISwapChain1,
+    pub width: i32,
+    pub height: i32,
+    pub fit_mode: FitMode,
+    pub occluded: bool,
+}
+
 struct ControlState {
     video_path: Option<PathBuf>,
     paused: bool,
-    fit_mode: FitMode,
-    target_size: (i32, i32),
+    fit_modes: Vec<FitMode>,
+    target_sizes: Vec<(i32, i32)>,
+    output_occluded: Vec<bool>,
     reload_seq: u64,
     resize_seq: u64,
     layout_seq: u64,
@@ -82,20 +91,36 @@ pub struct ReaderVideoEngine {
 impl ReaderVideoEngine {
     pub fn new(
         gpu: &GpuDevice,
-        swap_chain: IDXGISwapChain1,
+        targets: Vec<RenderTargetSpec>,
         host_hwnd: HWND,
-        target_size: (i32, i32),
-        fit_mode: FitMode,
         initial_paused: bool,
         start_instant: Instant,
     ) -> Result<Self> {
+        if targets.is_empty() {
+            return Err(VeilError::Config(
+                "ReaderVideoEngine requires at least one render target".into(),
+            ));
+        }
+
+        let mut swap_chains = Vec::with_capacity(targets.len());
+        let mut fit_modes = Vec::with_capacity(targets.len());
+        let mut target_sizes = Vec::with_capacity(targets.len());
+        let mut output_occluded = Vec::with_capacity(targets.len());
+        for t in targets {
+            swap_chains.push(t.swap_chain);
+            fit_modes.push(t.fit_mode);
+            target_sizes.push((t.width.max(1), t.height.max(1)));
+            output_occluded.push(t.occluded);
+        }
+
         let shared = Arc::new((
             Mutex::new(SharedState {
                 control: ControlState {
                     video_path: None,
                     paused: initial_paused,
-                    fit_mode,
-                    target_size,
+                    fit_modes,
+                    target_sizes,
+                    output_occluded,
                     reload_seq: 0,
                     resize_seq: 0,
                     layout_seq: 0,
@@ -110,7 +135,7 @@ impl ReaderVideoEngine {
         let d3d_device = SendCom(gpu.d3d_device.clone());
         let d3d_context = SendCom(gpu._d3d_context.clone());
         let dxgi_manager = SendCom(gpu.dxgi_manager.clone());
-        let swap_chain = SendCom(swap_chain);
+        let swap_chains = SendCom(swap_chains);
         let host_raw = host_hwnd.0 as isize;
 
         let worker = thread::Builder::new()
@@ -119,13 +144,13 @@ impl ReaderVideoEngine {
                 let d3d_device = d3d_device;
                 let d3d_context = d3d_context;
                 let dxgi_manager = dxgi_manager;
-                let swap_chain = swap_chain;
+                let swap_chains = swap_chains;
                 player_thread_main(
                     worker_shared,
                     d3d_device.0,
                     d3d_context.0,
                     dxgi_manager.0,
-                    swap_chain.0,
+                    swap_chains.0,
                     host_raw,
                     start_instant,
                 );
@@ -166,21 +191,42 @@ impl ReaderVideoEngine {
     pub fn set_fit_mode(&self, fit_mode: FitMode) {
         let (lock, cvar) = &*self.shared;
         let mut st = lock.lock().expect("shared state mutex poisoned");
-        if st.control.fit_mode != fit_mode {
-            st.control.fit_mode = fit_mode;
+        let mut changed = false;
+        for f in &mut st.control.fit_modes {
+            if *f != fit_mode {
+                *f = fit_mode;
+                changed = true;
+            }
+        }
+        if changed {
             st.control.layout_seq = st.control.layout_seq.wrapping_add(1);
             cvar.notify_all();
         }
     }
 
-    pub fn set_target_size(&self, width: i32, height: i32) {
+    pub fn set_output_occluded(&self, output_idx: usize, occluded: bool) {
+        let (lock, cvar) = &*self.shared;
+        let mut st = lock.lock().expect("shared state mutex poisoned");
+        if let Some(slot) = st.control.output_occluded.get_mut(output_idx) {
+            if *slot != occluded {
+                *slot = occluded;
+                if !occluded {
+                    cvar.notify_all();
+                }
+            }
+        }
+    }
+
+    pub fn set_target_size(&self, output_idx: usize, width: i32, height: i32) {
         let (lock, cvar) = &*self.shared;
         let mut st = lock.lock().expect("shared state mutex poisoned");
         let next = (width.max(1), height.max(1));
-        if st.control.target_size != next {
-            st.control.target_size = next;
-            st.control.resize_seq = st.control.resize_seq.wrapping_add(1);
-            cvar.notify_all();
+        if let Some(slot) = st.control.target_sizes.get_mut(output_idx) {
+            if *slot != next {
+                *slot = next;
+                st.control.resize_seq = st.control.resize_seq.wrapping_add(1);
+                cvar.notify_all();
+            }
         }
     }
 
@@ -230,6 +276,7 @@ struct VideoPipeline {
     video_context: ID3D11VideoContext,
     vp_enum: ID3D11VideoProcessorEnumerator,
     vp: ID3D11VideoProcessor,
+    out_view: ID3D11VideoProcessorOutputView,
     output_size: (u32, u32),
 }
 
@@ -237,6 +284,7 @@ impl VideoPipeline {
     fn new(
         d3d_device: &ID3D11Device,
         d3d_context: &ID3D11DeviceContext,
+        swap_chain: &IDXGISwapChain1,
         input_size: (u32, u32),
         output_size: (u32, u32),
         aperture: RECT,
@@ -271,11 +319,33 @@ impl VideoPipeline {
         let vp = unsafe { video_device.CreateVideoProcessor(&vp_enum, 0) }
             .map_err(|e| VeilError::D3D11("CreateVideoProcessor", e))?;
 
+        let backbuf: ID3D11Texture2D = unsafe { swap_chain.GetBuffer(0) }
+            .map_err(|e| VeilError::D3D11("IDXGISwapChain1::GetBuffer(0)", e))?;
+        let out_desc = D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC {
+            ViewDimension: D3D11_VPOV_DIMENSION_TEXTURE2D,
+            Anonymous: D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC_0 {
+                Texture2D: windows::Win32::Graphics::Direct3D11::D3D11_TEX2D_VPOV { MipSlice: 0 },
+            },
+        };
+        let mut out_view: Option<ID3D11VideoProcessorOutputView> = None;
+        unsafe {
+            video_device
+                .CreateVideoProcessorOutputView(&backbuf, &vp_enum, &out_desc, Some(&mut out_view))
+                .map_err(|e| VeilError::D3D11("CreateVideoProcessorOutputView", e))?;
+        }
+        let out_view = out_view.ok_or_else(|| {
+            VeilError::D3D11(
+                "CreateVideoProcessorOutputView returned null",
+                windows::core::Error::empty(),
+            )
+        })?;
+
         let pipeline = Self {
             video_device,
             video_context,
             vp_enum,
             vp,
+            out_view,
             output_size,
         };
         pipeline.configure_layout(aperture, fit_mode);
@@ -317,6 +387,9 @@ impl VideoPipeline {
         };
 
         unsafe {
+            // Avoid extra Intel/vendor driver denoise/sharpen/ACE intermediate textures in UMA RAM
+            self.video_context
+                .VideoProcessorSetStreamAutoProcessingMode(&self.vp, 0, false);
             self.video_context
                 .VideoProcessorSetStreamColorSpace(&self.vp, 0, &in_cs);
             self.video_context
@@ -356,31 +429,6 @@ impl VideoPipeline {
                 .map_err(|e| VeilError::D3D11("CreateVideoProcessorInputView", e))?;
         }
 
-        let backbuf: ID3D11Texture2D = unsafe { swap_chain.GetBuffer(0) }
-            .map_err(|e| VeilError::D3D11("IDXGISwapChain1::GetBuffer(0)", e))?;
-
-        let out_desc = D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC {
-            ViewDimension: D3D11_VPOV_DIMENSION_TEXTURE2D,
-            Anonymous: D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC_0 {
-                Texture2D: windows::Win32::Graphics::Direct3D11::D3D11_TEX2D_VPOV { MipSlice: 0 },
-            },
-        };
-
-        let mut out_view: Option<ID3D11VideoProcessorOutputView> = None;
-        unsafe {
-            self.video_device
-                .CreateVideoProcessorOutputView(
-                    &backbuf,
-                    &self.vp_enum,
-                    &out_desc,
-                    Some(&mut out_view),
-                )
-                .map_err(|e| VeilError::D3D11("CreateVideoProcessorOutputView", e))?;
-        }
-        let out_view = out_view.ok_or_else(|| {
-            VeilError::D3D11("CreateVideoProcessorOutputView returned null", windows::core::Error::empty())
-        })?;
-
         let mut stream = D3D11_VIDEO_PROCESSOR_STREAM {
             Enable: BOOL(1),
             pInputSurface: ManuallyDrop::new(in_view),
@@ -388,8 +436,12 @@ impl VideoPipeline {
         };
 
         let blit_res = unsafe {
-            self.video_context
-                .VideoProcessorBlt(&self.vp, &out_view, 0, std::slice::from_ref(&stream))
+            self.video_context.VideoProcessorBlt(
+                &self.vp,
+                &self.out_view,
+                0,
+                std::slice::from_ref(&stream),
+            )
         };
 
         // Release COM reference held inside ManuallyDrop
@@ -531,7 +583,8 @@ fn open_source(
 
 fn trim_gpu_and_ram(d3d_device: &ID3D11Device, d3d_context: &ID3D11DeviceContext) {
     unsafe {
-        d3d_context.ClearState();
+        // Avoid ClearState() because PerMonitor worker threads share ID3D11DeviceContext
+        // under ID3D11Multithread.
         d3d_context.Flush();
         if let Ok(dxgi3) = d3d_device.cast::<IDXGIDevice3>() {
             dxgi3.Trim();
@@ -540,12 +593,37 @@ fn trim_gpu_and_ram(d3d_device: &ID3D11Device, d3d_context: &ID3D11DeviceContext
     }
 }
 
+fn build_pipelines(
+    d3d_device: &ID3D11Device,
+    d3d_context: &ID3D11DeviceContext,
+    swap_chains: &[IDXGISwapChain1],
+    opened: &OpenedSource,
+    target_sizes: &[(i32, i32)],
+    fit_modes: &[FitMode],
+) -> Result<Vec<VideoPipeline>> {
+    let mut pipelines = Vec::with_capacity(swap_chains.len().min(target_sizes.len()));
+    for (i, (sc, &(w, h))) in swap_chains.iter().zip(target_sizes.iter()).enumerate() {
+        let fit = fit_modes.get(i).copied().unwrap_or(FitMode::Cover);
+        let out_size = (w.max(1) as u32, h.max(1) as u32);
+        pipelines.push(VideoPipeline::new(
+            d3d_device,
+            d3d_context,
+            sc,
+            (opened.tex_w, opened.tex_h),
+            out_size,
+            opened.aperture,
+            fit,
+        )?);
+    }
+    Ok(pipelines)
+}
+
 fn player_thread_main(
     shared: Arc<(Mutex<SharedState>, Condvar)>,
     d3d_device: ID3D11Device,
     d3d_context: ID3D11DeviceContext,
     dxgi_manager: IMFDXGIDeviceManager,
-    swap_chain: IDXGISwapChain1,
+    swap_chains: Vec<IDXGISwapChain1>,
     host_raw: isize,
     start_instant: Instant,
 ) {
@@ -555,7 +633,8 @@ fn player_thread_main(
     }
 
     let mut source: Option<OpenedSource> = None;
-    let mut pipeline: Option<VideoPipeline> = None;
+    let mut pipelines: Vec<VideoPipeline> = Vec::new();
+    let mut last_sizes: Vec<(u32, u32)> = Vec::new();
 
     let mut active_reload_seq: u64 = 0;
     let mut active_resize_seq: u64 = 0;
@@ -571,7 +650,17 @@ fn player_thread_main(
 
     loop {
         // 1. Read control snapshot & handle control changes / hibernation
-        let (video_path, paused, fit_mode, target_size, reload_seq, resize_seq, layout_seq, shutdown) = {
+        let (
+            video_path,
+            paused,
+            fit_modes,
+            target_sizes,
+            output_occluded,
+            reload_seq,
+            resize_seq,
+            layout_seq,
+            shutdown,
+        ) = {
             let mut st = lock.lock().expect("shared state mutex poisoned");
 
             // If idle/no video or hibernated while still paused, block until woken
@@ -586,8 +675,9 @@ fn player_thread_main(
             (
                 st.control.video_path.clone(),
                 st.control.paused,
-                st.control.fit_mode,
-                st.control.target_size,
+                st.control.fit_modes.clone(),
+                st.control.target_sizes.clone(),
+                st.control.output_occluded.clone(),
                 st.control.reload_seq,
                 st.control.resize_seq,
                 st.control.layout_seq,
@@ -605,7 +695,7 @@ fn player_thread_main(
             active_resize_seq = resize_seq;
             active_layout_seq = layout_seq;
             source = None;
-            pipeline = None;
+            pipelines.clear();
             last_pts_100ns = 0;
             first_pts_100ns = None;
             epoch_instant = None;
@@ -614,16 +704,15 @@ fn player_thread_main(
             if let Some(ref path) = video_path {
                 match open_source(path, &dxgi_manager, None) {
                     Ok(opened) => {
-                        let out_size = (target_size.0.max(1) as u32, target_size.1.max(1) as u32);
-                        match VideoPipeline::new(
+                        match build_pipelines(
                             &d3d_device,
                             &d3d_context,
-                            (opened.tex_w, opened.tex_h),
-                            out_size,
-                            opened.aperture,
-                            fit_mode,
+                            &swap_chains,
+                            &opened,
+                            &target_sizes,
+                            &fit_modes,
                         ) {
-                            Ok(vp) => {
+                            Ok(vps) => {
                                 let ap_w = (opened.aperture.right - opened.aperture.left) as u32;
                                 let ap_h = (opened.aperture.bottom - opened.aperture.top) as u32;
                                 {
@@ -638,15 +727,20 @@ fn player_thread_main(
                                     st.telemetry.last_error = None;
                                 }
                                 log_info!(
-                                    "Opened NV12 SourceReader {}x{} (tex={}x{}, duration={:.2}s)",
+                                    "Opened NV12 SourceReader {}x{} (tex={}x{}, duration={:.2}s, outputs={})",
                                     ap_w,
                                     ap_h,
                                     opened.tex_w,
                                     opened.tex_h,
-                                    opened.duration_sec
+                                    opened.duration_sec,
+                                    vps.len()
                                 );
+                                last_sizes = target_sizes
+                                    .iter()
+                                    .map(|&(w, h)| (w.max(1) as u32, h.max(1) as u32))
+                                    .collect();
                                 source = Some(opened);
-                                pipeline = Some(vp);
+                                pipelines = vps;
                                 need_initial_frame = true;
                                 post_media_notify(host_raw);
                             }
@@ -672,42 +766,54 @@ fn player_thread_main(
         // Handle resize
         if resize_seq != active_resize_seq {
             active_resize_seq = resize_seq;
-            let new_w = target_size.0.max(1) as u32;
-            let new_h = target_size.1.max(1) as u32;
+            pipelines.clear();
             unsafe {
-                d3d_context.ClearState();
                 d3d_context.Flush();
             }
-            if let Err(e) = unsafe {
-                swap_chain.ResizeBuffers(
-                    2,
-                    new_w,
-                    new_h,
-                    DXGI_FORMAT_B8G8R8A8_UNORM,
-                    windows::Win32::Graphics::Dxgi::DXGI_SWAP_CHAIN_FLAG(0),
-                )
-            } {
-                log_warn!("SwapChain ResizeBuffers failed: {}", e);
+            for (i, sc) in swap_chains.iter().enumerate() {
+                let (w, h) = target_sizes.get(i).copied().unwrap_or((1, 1));
+                let new_size = (w.max(1) as u32, h.max(1) as u32);
+                if last_sizes.get(i).copied() == Some(new_size) {
+                    continue;
+                }
+                if let Err(e) = unsafe {
+                    sc.ResizeBuffers(
+                        2,
+                        new_size.0,
+                        new_size.1,
+                        DXGI_FORMAT_B8G8R8A8_UNORM,
+                        windows::Win32::Graphics::Dxgi::DXGI_SWAP_CHAIN_FLAG(0),
+                    )
+                } {
+                    log_warn!("SwapChain[{}] ResizeBuffers failed: {}", i, e);
+                }
             }
+            last_sizes = target_sizes
+                .iter()
+                .map(|&(w, h)| (w.max(1) as u32, h.max(1) as u32))
+                .collect();
             if let Some(ref src) = source {
-                match VideoPipeline::new(
+                match build_pipelines(
                     &d3d_device,
                     &d3d_context,
-                    (src.tex_w, src.tex_h),
-                    (new_w, new_h),
-                    src.aperture,
-                    fit_mode,
+                    &swap_chains,
+                    src,
+                    &target_sizes,
+                    &fit_modes,
                 ) {
-                    Ok(vp) => pipeline = Some(vp),
-                    Err(e) => log_warn!("Recreate VideoPipeline on resize failed: {}", e),
+                    Ok(vps) => pipelines = vps,
+                    Err(e) => log_warn!("Recreate VideoPipelines on resize failed: {}", e),
                 }
             }
             active_layout_seq = layout_seq;
             need_initial_frame = true;
         } else if layout_seq != active_layout_seq {
             active_layout_seq = layout_seq;
-            if let (Some(ref src), Some(ref vp)) = (&source, &pipeline) {
-                vp.configure_layout(src.aperture, fit_mode);
+            if let Some(ref src) = source {
+                for (i, vp) in pipelines.iter().enumerate() {
+                    let fit = fit_modes.get(i).copied().unwrap_or(FitMode::Cover);
+                    vp.configure_layout(src.aperture, fit);
+                }
             }
         }
 
@@ -716,18 +822,21 @@ fn player_thread_main(
             if let Some(ref path) = video_path {
                 match open_source(path, &dxgi_manager, Some(last_pts_100ns)) {
                     Ok(opened) => {
-                        let out_size = (target_size.0.max(1) as u32, target_size.1.max(1) as u32);
-                        match VideoPipeline::new(
+                        match build_pipelines(
                             &d3d_device,
                             &d3d_context,
-                            (opened.tex_w, opened.tex_h),
-                            out_size,
-                            opened.aperture,
-                            fit_mode,
+                            &swap_chains,
+                            &opened,
+                            &target_sizes,
+                            &fit_modes,
                         ) {
-                            Ok(vp) => {
+                            Ok(vps) => {
+                                last_sizes = target_sizes
+                                    .iter()
+                                    .map(|&(w, h)| (w.max(1) as u32, h.max(1) as u32))
+                                    .collect();
                                 source = Some(opened);
-                                pipeline = Some(vp);
+                                pipelines = vps;
                                 first_pts_100ns = None;
                                 epoch_instant = None;
                                 paused_since = None;
@@ -736,10 +845,13 @@ fn player_thread_main(
                                     let mut st = lock.lock().expect("mutex poisoned");
                                     st.telemetry.hibernated = false;
                                 }
-                                log_info!("Resumed from hibernation at {:.2}s", last_pts_100ns as f64 / 10_000_000.0);
+                                log_info!(
+                                    "Resumed from hibernation at {:.2}s",
+                                    last_pts_100ns as f64 / 10_000_000.0
+                                );
                                 post_media_notify(host_raw);
                             }
-                            Err(e) => log_warn!("Resume VideoPipeline failed: {}", e),
+                            Err(e) => log_warn!("Resume VideoPipelines failed: {}", e),
                         }
                     }
                     Err(e) => log_warn!("Resume open_source failed: {}", e),
@@ -758,13 +870,16 @@ fn player_thread_main(
             if elapsed >= HIBERNATE_GRACE {
                 if source.is_some() {
                     source = None;
-                    pipeline = None;
+                    pipelines.clear();
                     trim_gpu_and_ram(&d3d_device, &d3d_context);
                     {
                         let mut st = lock.lock().expect("mutex poisoned");
                         st.telemetry.hibernated = true;
                     }
-                    log_info!("Hibernated decoder & trimmed VRAM/RAM after {}s pause", HIBERNATE_GRACE.as_secs());
+                    log_info!(
+                        "Hibernated decoder & trimmed VRAM/RAM after {}s pause",
+                        HIBERNATE_GRACE.as_secs()
+                    );
                     post_media_notify(host_raw);
                 }
                 continue;
@@ -777,9 +892,9 @@ fn player_thread_main(
             paused_since = None;
         }
 
-        let (Some(ref mut src), Some(ref mut vp)) = (source.as_mut(), pipeline.as_mut()) else {
+        if source.is_none() || pipelines.is_empty() {
             continue;
-        };
+        }
 
         // Read next decoded hardware NV12 frame
         let mut flags: u32 = 0;
@@ -787,7 +902,7 @@ fn player_thread_main(
         let mut sample: Option<IMFSample> = None;
 
         let read_res = unsafe {
-            src.reader.ReadSample(
+            source.as_ref().unwrap().reader.ReadSample(
                 MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32,
                 0,
                 None,
@@ -802,35 +917,39 @@ fn player_thread_main(
             let mut st = lock.lock().expect("mutex poisoned");
             st.telemetry.last_error = Some(e.to_string());
             source = None;
-            pipeline = None;
+            pipelines.clear();
             post_media_notify(host_raw);
             continue;
         }
 
         if (flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED.0 as u32) != 0 {
-            if let Ok((tw, th, ap)) = read_media_format(&src.reader) {
-                if tw != src.tex_w || th != src.tex_h {
-                    src.tex_w = tw;
-                    src.tex_h = th;
-                    src.aperture = ap;
-                    if let Ok(new_vp) = VideoPipeline::new(
-                        &d3d_device,
-                        &d3d_context,
-                        (tw, th),
-                        vp.output_size,
-                        ap,
-                        fit_mode,
-                    ) {
-                        **vp = new_vp;
+            if let Some(ref mut src) = source {
+                if let Ok((tw, th, ap)) = read_media_format(&src.reader) {
+                    if tw != src.tex_w || th != src.tex_h {
+                        src.tex_w = tw;
+                        src.tex_h = th;
+                        src.aperture = ap;
+                        if let Ok(new_vps) = build_pipelines(
+                            &d3d_device,
+                            &d3d_context,
+                            &swap_chains,
+                            src,
+                            &target_sizes,
+                            &fit_modes,
+                        ) {
+                            pipelines = new_vps;
+                        }
                     }
                 }
             }
         }
 
         if (flags & MF_SOURCE_READERF_ENDOFSTREAM.0 as u32) != 0 {
-            let pv = PROPVARIANT::from(0i64);
-            unsafe {
-                let _ = src.reader.SetCurrentPosition(&GUID::zeroed(), &pv);
+            if let Some(ref src) = source {
+                let pv = PROPVARIANT::from(0i64);
+                unsafe {
+                    let _ = src.reader.SetCurrentPosition(&GUID::zeroed(), &pv);
+                }
             }
             first_pts_100ns = None;
             epoch_instant = None;
@@ -880,7 +999,7 @@ fn player_thread_main(
             }
         }
 
-        // Extract DXGI texture & blit directly on GPU -> Present
+        // Extract DXGI texture & blit directly on GPU -> Present per visible output
         let present_res: Result<()> = (|| {
             let buf = unsafe { sample.GetBufferByIndex(0) }
                 .map_err(|e| VeilError::MediaFoundation("IMFSample::GetBufferByIndex", e))?;
@@ -896,7 +1015,24 @@ fn player_thread_main(
             let src_tex: ID3D11Texture2D = unsafe { ID3D11Texture2D::from_raw(raw_tex) };
             let subresource = unsafe { dxgi_buf.GetSubresourceIndex() }
                 .map_err(|e| VeilError::MediaFoundation("IMFDXGIBuffer::GetSubresourceIndex", e))?;
-            vp.blit_and_present(&swap_chain, &src_tex, subresource)
+
+            let occluded_now = lock
+                .lock()
+                .expect("shared state mutex poisoned")
+                .control
+                .output_occluded
+                .clone();
+
+            for (i, (sc, vp)) in swap_chains.iter().zip(pipelines.iter()).enumerate() {
+                let is_occ = occluded_now
+                    .get(i)
+                    .copied()
+                    .unwrap_or_else(|| output_occluded.get(i).copied().unwrap_or(false));
+                if need_initial_frame || !is_occ {
+                    vp.blit_and_present(sc, &src_tex, subresource)?;
+                }
+            }
+            Ok(())
         })();
 
         match present_res {
@@ -924,14 +1060,14 @@ fn player_thread_main(
                 let mut st = lock.lock().expect("mutex poisoned");
                 st.telemetry.last_error = Some(e.to_string());
                 source = None;
-                pipeline = None;
+                pipelines.clear();
                 post_media_notify(host_raw);
             }
         }
     }
 
     drop(source);
-    drop(pipeline);
+    pipelines.clear();
     trim_gpu_and_ram(&d3d_device, &d3d_context);
     unsafe {
         let _ = MFShutdown();

@@ -68,6 +68,29 @@ pub fn enumerate_monitors() -> Vec<MonitorInfo> {
     monitors
 }
 
+pub fn virtual_screen_monitor(monitors: &[MonitorInfo]) -> Option<MonitorInfo> {
+    let first = monitors.first()?;
+    let mut rect = first.rect;
+    let mut work_area = first.work_area;
+    for mon in &monitors[1..] {
+        rect.left = rect.left.min(mon.rect.left);
+        rect.top = rect.top.min(mon.rect.top);
+        rect.right = rect.right.max(mon.rect.right);
+        rect.bottom = rect.bottom.max(mon.rect.bottom);
+
+        work_area.left = work_area.left.min(mon.work_area.left);
+        work_area.top = work_area.top.min(mon.work_area.top);
+        work_area.right = work_area.right.max(mon.work_area.right);
+        work_area.bottom = work_area.bottom.max(mon.work_area.bottom);
+    }
+    Some(MonitorInfo {
+        index: 0,
+        is_primary: true,
+        rect,
+        work_area,
+    })
+}
+
 #[allow(dead_code)]
 pub fn compute_video_layout(
     video_w: u32,
@@ -358,5 +381,80 @@ mod tests {
         assert_eq!(dst.left, (2560 - 810) / 2);
         assert_eq!(dst.right - dst.left, 810);
         assert_eq!(dst.bottom - dst.top, 1440);
+    }
+
+    #[test]
+    fn virtual_screen_monitor_empty_returns_none() {
+        assert!(virtual_screen_monitor(&[]).is_none());
+    }
+
+    #[test]
+    fn virtual_screen_monitor_single_matches_input() {
+        let m = MonitorInfo {
+            index: 0,
+            is_primary: true,
+            rect: RECT {
+                left: 0,
+                top: 0,
+                right: 1920,
+                bottom: 1080,
+            },
+            work_area: RECT {
+                left: 0,
+                top: 0,
+                right: 1920,
+                bottom: 1032,
+            },
+        };
+        let v = virtual_screen_monitor(&[m]).unwrap();
+        assert_eq!(v.width(), 1920);
+        assert_eq!(v.height(), 1080);
+        assert_eq!(
+            (v.rect.left, v.rect.top, v.rect.right, v.rect.bottom),
+            (0, 0, 1920, 1080)
+        );
+    }
+
+    #[test]
+    fn virtual_screen_monitor_unions_negative_coords() {
+        let left = MonitorInfo {
+            index: 1,
+            is_primary: false,
+            rect: RECT {
+                left: -1920,
+                top: 0,
+                right: 0,
+                bottom: 1080,
+            },
+            work_area: RECT {
+                left: -1920,
+                top: 0,
+                right: 0,
+                bottom: 1040,
+            },
+        };
+        let primary = MonitorInfo {
+            index: 0,
+            is_primary: true,
+            rect: RECT {
+                left: 0,
+                top: 0,
+                right: 2560,
+                bottom: 1440,
+            },
+            work_area: RECT {
+                left: 0,
+                top: 0,
+                right: 2560,
+                bottom: 1400,
+            },
+        };
+        let v = virtual_screen_monitor(&[primary, left]).unwrap();
+        assert_eq!(
+            (v.rect.left, v.rect.top, v.rect.right, v.rect.bottom),
+            (-1920, 0, 2560, 1440)
+        );
+        assert_eq!(v.width(), 4480);
+        assert_eq!(v.height(), 1440);
     }
 }
