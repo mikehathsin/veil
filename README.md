@@ -25,7 +25,7 @@ WallpaperWindow (WS_CHILD | WS_EX_LAYERED)
 - **Zero-Copy Hardware Decode + Blit:** `IMFSourceReader` decodes directly into GPU `NV12` textures (`MF_SOURCE_READER_D3D_MANAGER`), blitted via `ID3D11VideoProcessor` into a 2-buffer `DXGI_SWAP_EFFECT_FLIP_DISCARD` DirectComposition swapchain. Audio streams are disabled at the reader level.
 - **Event-Driven Auto-Pause (Zero Idle Polling):** Uses `SetWinEventHook` (`EVENT_SYSTEM_FOREGROUND`, `EVENT_SYSTEM_MINIMIZESTART/END`, `EVENT_OBJECT_LOCATIONCHANGE` filtered to `OBJID_WINDOW`), `WTSRegisterSessionNotification` (lock screen), and `GUID_CONSOLE_DISPLAY_STATE` / `PBT_APMPOWERSTATUSCHANGE` (display off / battery).
 - **3-Second Paused Hibernation:** After 3 seconds paused, Veil snapshots its timestamp, releases `IMFSourceReader` + `ID3D11VideoProcessor`, calls `IDXGIDevice3::Trim()`, and trims working-set pages (`SetProcessWorkingSetSize`), keeping the last frame visible on the desktop at ~4.3 MB RAM and 0.00% CPU/GPU.
-- **Self-Contained Binary:** `454.5 KB` (`0.444 MB`) single `.exe` with statically linked MSVC CRT (`+crt-static` — zero external DLLs or VC++ Redistributable required), zero telemetry, programmatic tray icon + context menu (`Pause/Resume`, `Open Video`, `Fit Mode`, `Auto-Pause`, `Monitor`, `Pause on Battery`, `Start with Windows`).
+- **Self-Contained Binary:** `606.5 KB` (`0.592 MB`) single `.exe` with statically linked MSVC CRT (`+crt-static` — zero external DLLs or VC++ Redistributable required), zero telemetry, programmatic tray icon + context menu (`Pause/Resume`, `Open Video`, `Fit Mode`, `Auto-Pause`, `Monitor`, `Pause on Battery`, `Start with Windows`).
 
 ## Quick Start
 
@@ -65,13 +65,17 @@ cargo build --release
 
 ```
 veil [OPTIONS] [VIDEO_PATH]
-  --fit <cover|contain|fill>                Video scaling mode (default: cover)
-  --pause-mode <maximized|fullscreen|never> Auto-pause policy (default: maximized)
-  --pause-on-battery <true|false>           Pause when on battery (default: true)
-  --gpu <default|low-power|high-perf>       DXGI adapter preference (default: default)
-  --monitor <index>                         Target monitor index (default: 0 primary)
-  --console                                 Mirror logs to stderr
-  --status-file <path>                      Write JSON telemetry snapshot
+  --fit <cover|contain|fill>                         Video scaling mode (default: cover)
+  --pause-mode <maximized|fullscreen|never>          Auto-pause policy (default: maximized)
+  --pause-on-battery <true|false>                    Pause when on battery (default: true)
+  --gpu <default|low-power|high-perf>                DXGI adapter preference (default: default)
+  --monitor <index>                                  Target monitor index (default: 0 primary)
+  --monitor-mode <single|duplicate|span|per-monitor> Multi-monitor layout mode (default: single)
+  --monitor-video <index>=<path>                     Per-monitor video override (repeatable)
+  --monitor-fit <index>=<cover|contain|fill>         Per-monitor fit override (repeatable)
+  --lang <auto|en|es|pt|fr|de|ja|zh-hans>            UI language (default: auto)
+  --console                                          Mirror logs to stderr
+  --status-file <path>                               Write JSON telemetry snapshot
 ```
 
 ## Measured Benchmarks (4K 3840x2160 @ 24fps H.264 on 2560x1440 @ 179Hz, RTX 5070)

@@ -8,7 +8,7 @@
   <title>Veil — Live wallpapers that stay out of your way (4.27 MB idle)</title>
   <meta name="description" content="Turn any local video into a smooth 4K live wallpaper for Windows 10 and 11. Automatically pauses when you game or work, shrinking to 4.27 MB RAM and 0% GPU.">
   <meta property="og:title" content="Veil — Live wallpapers that stay out of your way">
-  <meta property="og:description" content="Free, offline 454 KB Windows live wallpaper player built in Rust. Auto-pauses behind games and apps, dropping to 4.27 MB RAM and 0% GPU.">
+  <meta property="og:description" content="Free, offline 606 KB Windows live wallpaper player built in Rust. Auto-pauses behind games and apps, dropping to 4.27 MB RAM and 0% GPU.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://veil.miguelpadrino.com">
   <link rel="icon" href="/favicon.png" type="image/png">
@@ -23,7 +23,7 @@
       <a href="/" class="brand" aria-label="Veil home">
         <img src="/logo.png" width="28" height="28" alt="" aria-hidden="true">
         <span class="brand-name">veil</span>
-        <span class="brand-version">v0.1.0</span>
+        <span class="brand-version">v0.1.2</span>
       </a>
       <nav id="site-nav" class="site-nav" aria-label="Primary">
         <a href="#features" data-i18n="nav_features">Features</a>
@@ -71,7 +71,7 @@
               </svg>
               <span data-i18n="cta_store">Get it from Microsoft Store</span>
             </a>
-            <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe" data-i18n="cta_portable">Portable veil.exe (454 KB)</a>
+            <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe" data-i18n="cta_portable">Portable veil.exe (606 KB)</a>
             <a class="btn btn-ghost" href="#under-the-hood" data-i18n="cta_hood">Under the hood &rarr;</a>
           </div>
 
@@ -195,7 +195,7 @@
                 <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/>
               </svg>
             </div>
-            <h3 data-i18n="feat2_title">One tiny 454 KB file</h3>
+            <h3 data-i18n="feat2_title">One tiny 606 KB file</h3>
             <p data-i18n="feat2_p">
               No bloated installers, no background updaters, and no embedded web browser. Just double-click and go.
             </p>
@@ -245,7 +245,7 @@
             <ol class="step-list">
               <li>
                 <strong data-i18n="qs1_t">1. Install from Microsoft Store (recommended)</strong>
-                <p data-i18n-html="qs1_p_html">Get <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper on Microsoft Store</a> — Microsoft-signed with zero SmartScreen warnings and automatic updates. Prefer portable? Grab <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.</p>
+                <p data-i18n-html="qs1_p_html">Get <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper on Microsoft Store</a> — Microsoft-signed with zero SmartScreen warnings and automatic updates. Prefer portable? Grab <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a> from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>.</p>
               </li>
               <li>
                 <strong data-i18n="qs2_t">2. Open Veil and pick any video</strong>
@@ -403,7 +403,7 @@
                 <span data-i18n="gain1_p">Working Set drops 95.9x and VRAM drops 9.3x whenever you work in maximized windows.</span>
               </li>
               <li>
-                <strong data-i18n="gain2_t">Single 454 KB static executable</strong>
+                <strong data-i18n="gain2_t">Single 606 KB static executable</strong>
                 <span data-i18n-html="gain2_p_html">Built with <code>+crt-static</code>: no installer, no .NET runtime, no <code>VCRUNTIME140.dll</code>, no sidecar processes.</span>
               </li>
               <li>
@@ -461,9 +461,9 @@
                 Compare the SHA-256 digest of your downloaded <code>veil.exe</code> against the GitHub Actions release artifact before launching.
               </p>
 
-              <div class="digest-bar" aria-label="SHA-256 checksum for veil.exe v0.1.0">
+              <div class="digest-bar" aria-label="SHA-256 checksum for veil.exe v0.1.2">
                 <span class="digest-label">SHA-256</span>
-                <code id="sha256-value" class="digest-code">23ff20d0a1d608e3e4c6514e8bf27317d8ace4d185f8f3b8c03ef80a3d8a81ea</code>
+                <code id="sha256-value" class="digest-code">38c6a2eafbcbf0089cb9cd4c87f388cce2d8da7339bdd22c69c9a807b0e07bc5</code>
                 <button type="button" id="copy-sha-btn" class="copy-btn" data-i18n="copy_sha">Copy SHA-256</button>
               </div>
 
@@ -473,7 +473,7 @@
               </div>
 
               <div class="verify-links">
-                <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>
+                <a class="btn btn-secondary" href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>
                 <a class="btn btn-ghost" href="https://github.com/mikehathsin/veil" target="_blank" rel="noopener noreferrer" data-i18n="view_source">View source on GitHub &rarr;</a>
               </div>
             </div>
@@ -514,6 +514,10 @@
                   <td data-i18n-html="cli_r6_html">Zero-based monitor index (<code>0</code> primary)</td>
                 </tr>
                 <tr>
+                  <td><code>--monitor-mode</code></td>
+                  <td data-i18n-html="cli_r6b_html"><code>single</code> (default), <code>duplicate</code>, <code>span</code>, <code>per-monitor</code></td>
+                </tr>
+                <tr>
                   <td><code>--lang</code></td>
                   <td data-i18n-html="cli_r7_html"><code>auto</code> (default), <code>en</code>, <code>es</code>, <code>pt</code>, <code>fr</code>, <code>de</code>, <code>ja</code>, <code>zh-hans</code></td>
                 </tr>
@@ -532,7 +536,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-left">
-        <span>Veil v0.1.0</span>
+        <span>Veil v0.1.2</span>
         <span data-i18n="footer_license">MIT License</span>
         <span data-i18n-html="footer_built_html">Built by <a href="https://miguelpadrino.com" target="_blank" rel="noopener noreferrer">Miguel Padrino</a></span>
       </div>
@@ -546,7 +550,7 @@
     </div>
   </footer>
 
-  <script src="/i18n.js?v=2" defer></script>
+  <script src="/i18n.js?v=3" defer></script>
   <script src="/app.js?v=2" defer></script>
 </body>
 </html>

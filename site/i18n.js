@@ -20,7 +20,7 @@
       hero_lead:
         "Turn any local video into a smooth 4K live wallpaper for Windows. The moment you open a game, browser, or full-screen app, Veil automatically pauses itself — freeing your memory, GPU, and battery until your desktop is visible again.",
       cta_store: "Get it from Microsoft Store",
-      cta_portable: "Portable veil.exe (454 KB)",
+      cta_portable: "Portable veil.exe (606 KB)",
       cta_hood: "Under the hood →",
       meta_signed: "Microsoft signed · 0 SmartScreen warnings",
       meta_arch: "Windows 10/11 (x64 & x86)",
@@ -45,7 +45,7 @@
       feat1_title: "Pauses when you game or work",
       feat1_p:
         "Automatically sleeps the moment any window covers your screen, keeping your FPS high and your fans quiet.",
-      feat2_title: "One tiny 454 KB file",
+      feat2_title: "One tiny 606 KB file",
       feat2_p:
         "No bloated installers, no background updaters, and no embedded web browser. Just double-click and go.",
       feat3_title: "Quiet system tray controls",
@@ -58,7 +58,7 @@
       qs_sub: "Pick a video from your computer and let Veil handle the rest.",
       qs1_t: "1. Install from Microsoft Store (recommended)",
       qs1_p_html:
-        'Get <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper on Microsoft Store</a> — Microsoft-signed with zero SmartScreen warnings and automatic updates. Prefer portable? Grab <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.',
+        'Get <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper on Microsoft Store</a> — Microsoft-signed with zero SmartScreen warnings and automatic updates. Prefer portable? Grab <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a> from <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>.',
       qs2_t: "2. Open Veil and pick any video",
       qs2_p_html:
         "Choose any <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code>, or <code>.wmv</code> on your PC. Your wallpaper starts playing right away.",
@@ -115,7 +115,7 @@
       gain_col: "What you gain",
       gain1_t: "4.27 MB idle footprint",
       gain1_p: "Working Set drops 95.9x and VRAM drops 9.3x whenever you work in maximized windows.",
-      gain2_t: "Single 454 KB static executable",
+      gain2_t: "Single 606 KB static executable",
       gain2_p_html:
         "Built with <code>+crt-static</code>: no installer, no .NET runtime, no <code>VCRUNTIME140.dll</code>, no sidecar processes.",
       gain3_t: "239 ms cold start to first frame",
@@ -222,7 +222,7 @@
       hero_lead:
         "Convierte cualquier video local en un fondo 4K fluido para Windows. Al abrir un juego, navegador o app en pantalla completa, Veil se pausa automáticamente — liberando memoria, GPU y batería hasta que tu escritorio vuelva a verse.",
       cta_store: "Descargar en Microsoft Store",
-      cta_portable: "veil.exe portable (454 KB)",
+      cta_portable: "veil.exe portable (606 KB)",
       cta_hood: "Ver arquitectura →",
       meta_signed: "Firmado por Microsoft · 0 avisos SmartScreen",
       meta_arch: "Windows 10/11 (x64 y x86)",
@@ -245,7 +245,7 @@
       feat_sub: "Todo lo que quieres de un fondo animado — sin lentitud, procesos pesados ni consumo de batería.",
       feat1_title: "Se pausa al jugar o trabajar",
       feat1_p: "Hiberna en cuanto una ventana cubre la pantalla, manteniendo tus FPS altos y los ventiladores en silencio.",
-      feat2_title: "Un archivo minúsculo de 454 KB",
+      feat2_title: "Un archivo minúsculo de 606 KB",
       feat2_p: "Sin instaladores pesados, sin actualizadores en segundo plano ni navegador embebido. Doble clic y listo.",
       feat3_title: "Control discreto en la bandeja",
       feat3_p_html:
@@ -256,7 +256,7 @@
       qs_sub: "Elige un video de tu PC y Veil se encarga del resto.",
       qs1_t: "1. Instala desde Microsoft Store (recomendado)",
       qs1_p_html:
-        'Descarga <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper en Microsoft Store</a> — firmado por Microsoft, cero avisos SmartScreen y actualizaciones automáticas. ¿Prefieres portable? Baja <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> en <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.',
+        'Descarga <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper en Microsoft Store</a> — firmado por Microsoft, cero avisos SmartScreen y actualizaciones automáticas. ¿Prefieres portable? Baja <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a> en <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>.',
       qs2_t: "2. Abre Veil y elige un video",
       qs2_p_html:
         "Selecciona cualquier <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code> o <code>.wmv</code> en tu equipo. El fondo empieza al instante.",
@@ -313,7 +313,7 @@
       gain_col: "Lo que ganas",
       gain1_t: "4.27 MB en reposo",
       gain1_p: "El Working Set baja 95.9x y la VRAM baja 9.3x cuando trabajas con ventanas maximizadas.",
-      gain2_t: "Ejecutable estático de 454 KB",
+      gain2_t: "Ejecutable estático de 606 KB",
       gain2_p_html:
         "Compilado con <code>+crt-static</code>: sin instalador, sin runtime .NET, sin <code>VCRUNTIME140.dll</code> ni procesos auxiliares.",
       gain3_t: "239 ms al primer frame",
@@ -419,7 +419,7 @@
       hero_lead:
         "Transforme qualquer vídeo local em um papel de parede 4K fluido para Windows. Assim que você abre um jogo, navegador ou aplicativo em tela cheia, o Veil pausa automaticamente — liberando memória, GPU e bateria até a área de trabalho aparecer novamente.",
       cta_store: "Baixar na Microsoft Store",
-      cta_portable: "veil.exe portátil (454 KB)",
+      cta_portable: "veil.exe portátil (606 KB)",
       cta_hood: "Ver arquitetura →",
       meta_signed: "Assinado pela Microsoft · 0 avisos SmartScreen",
       meta_arch: "Windows 10/11 (x64 e x86)",
@@ -442,7 +442,7 @@
       feat_sub: "Tudo o que você espera de um papel de parede animado — sem lentidão, excesso de processos ou gasto de bateria.",
       feat1_title: "Pausa quando você joga ou trabalha",
       feat1_p: "Hiberna no instante em que uma janela cobre a tela, mantendo seu FPS alto e as ventoinhas silenciosas.",
-      feat2_title: "Um único arquivo de 454 KB",
+      feat2_title: "Um único arquivo de 606 KB",
       feat2_p: "Sem instaladores pesados, sem atualizadores em segundo plano e sem navegador embutido. Só clicar e usar.",
       feat3_title: "Controles discretos na bandeja",
       feat3_p_html:
@@ -453,7 +453,7 @@
       qs_sub: "Escolha um vídeo do computador e deixe o Veil cuidar do resto.",
       qs1_t: "1. Instale pela Microsoft Store (recomendado)",
       qs1_p_html:
-        'Baixe o <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper na Microsoft Store</a> — assinado pela Microsoft, zero alertas do SmartScreen e atualizações automáticas. Prefere portátil? Baixe <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> na <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.',
+        'Baixe o <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper na Microsoft Store</a> — assinado pela Microsoft, zero alertas do SmartScreen e atualizações automáticas. Prefere portátil? Baixe <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a> na <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>.',
       qs2_t: "2. Abra o Veil e escolha um vídeo",
       qs2_p_html:
         "Selecione qualquer arquivo <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code> ou <code>.wmv</code> no seu PC. A reprodução começa na hora.",
@@ -510,7 +510,7 @@
       gain_col: "O que você ganha",
       gain1_t: "4,27 MB em repouso",
       gain1_p: "Working Set cai 95,9x e VRAM cai 9,3x ao trabalhar em janelas maximizadas.",
-      gain2_t: "Executável estático de 454 KB",
+      gain2_t: "Executável estático de 606 KB",
       gain2_p_html:
         "Compilado com <code>+crt-static</code>: sem instalador, sem runtime .NET, sem <code>VCRUNTIME140.dll</code> nem processos extras.",
       gain3_t: "239 ms até o primeiro quadro",
@@ -616,7 +616,7 @@
       hero_lead:
         "Transformez n'importe quelle vidéo locale en fond d'écran 4K fluide sur Windows. Dès qu'un jeu, navigateur ou fenêtre plein écran s'ouvre, Veil se met en pause — libérant mémoire, GPU et batterie jusqu'au retour du bureau.",
       cta_store: "Obtenir sur Microsoft Store",
-      cta_portable: "veil.exe portable (454 Ko)",
+      cta_portable: "veil.exe portable (606 Ko)",
       cta_hood: "Sous le capot →",
       meta_signed: "Signé Microsoft · 0 alerte SmartScreen",
       meta_arch: "Windows 10/11 (x64 & x86)",
@@ -639,7 +639,7 @@
       feat_sub: "Tout ce que vous attendez d'un fond d'écran vidéo — sans ralentissements ni perte d'autonomie.",
       feat1_title: "Pause en jeu ou au travail",
       feat1_p: "Se met en veille dès qu'une fenêtre couvre l'écran, préservant vos FPS et le silence des ventilateurs.",
-      feat2_title: "Un fichier minuscule de 454 Ko",
+      feat2_title: "Un fichier minuscule de 606 Ko",
       feat2_p: "Aucun installateur lourd, aucun service en tâche de fond ni navigateur intégré. Double-cliquez et profitez.",
       feat3_title: "Contrôles discrets dans la barre",
       feat3_p_html:
@@ -650,7 +650,7 @@
       qs_sub: "Choisissez une vidéo locale et Veil gère le reste.",
       qs1_t: "1. Installer via Microsoft Store (recommandé)",
       qs1_p_html:
-        'Téléchargez <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper sur Microsoft Store</a> — signé par Microsoft, sans SmartScreen et mises à jour automatiques. Besoin d\'un binaire portable ? Prenez <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 Ko)</a> sur <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.',
+        'Téléchargez <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper sur Microsoft Store</a> — signé par Microsoft, sans SmartScreen et mises à jour automatiques. Besoin d\'un binaire portable ? Prenez <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 Ko)</a> sur <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>.',
       qs2_t: "2. Ouvrir Veil et choisir une vidéo",
       qs2_p_html:
         "Sélectionnez un fichier <code>.mp4</code>, <code>.mkv</code>, <code>.mov</code> ou <code>.wmv</code>. La lecture démarre aussitôt.",
@@ -707,7 +707,7 @@
       gain_col: "Ce que vous gagnez",
       gain1_t: "4,27 Mo au repos",
       gain1_p: "Le Working Set chute de 95,9x et la VRAM de 9,3x dès qu'une fenêtre est maximisée.",
-      gain2_t: "Exécutable statique unique de 454 Ko",
+      gain2_t: "Exécutable statique unique de 606 Ko",
       gain2_p_html:
         "Compilé avec <code>+crt-static</code> : sans installateur, sans .NET, sans <code>VCRUNTIME140.dll</code> ni processus secondaire.",
       gain3_t: "239 ms jusqu'à la 1re image",
@@ -813,7 +813,7 @@
       hero_lead:
         "Mache jedes lokale Video zu einem flüssigen 4K-Live-Hintergrund für Windows. Sobald du ein Spiel, einen Browser oder ein Vollbildfenster öffnest, pausiert Veil automatisch — und gibt RAM, GPU und Akku wieder frei.",
       cta_store: "Im Microsoft Store laden",
-      cta_portable: "Portable veil.exe (454 KB)",
+      cta_portable: "Portable veil.exe (606 KB)",
       cta_hood: "Unter der Haube →",
       meta_signed: "Microsoft-signiert · 0 SmartScreen-Warnungen",
       meta_arch: "Windows 10/11 (x64 & x86)",
@@ -836,7 +836,7 @@
       feat_sub: "Alles, was ein Live-Wallpaper bieten soll — ohne Ruckler, Hintergrundballast oder Akkuverlust.",
       feat1_title: "Pausiert bei Spielen & Arbeit",
       feat1_p: "Schläft sofort ein, sobald ein Fenster den Bildschirm bedeckt — hohe FPS und ruhige Lüfter.",
-      feat2_title: "Nur eine winzige 454-KB-Datei",
+      feat2_title: "Nur eine winzige 606-KB-Datei",
       feat2_p: "Keine aufgeblähten Installer, keine Hintergrund-Updater, kein eingebetteter Browser.",
       feat3_title: "Unauffällige Tray-Steuerung",
       feat3_p_html:
@@ -847,7 +847,7 @@
       qs_sub: "Wähle ein lokales Video aus — Veil erledigt den Rest.",
       qs1_t: "1. Aus dem Microsoft Store installieren (empfohlen)",
       qs1_p_html:
-        'Lade <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper im Microsoft Store</a> — von Microsoft signiert, ohne SmartScreen-Meldungen. Lieber portabel? <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> auf <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>.',
+        'Lade <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Veil Live Wallpaper im Microsoft Store</a> — von Microsoft signiert, ohne SmartScreen-Meldungen. Lieber portabel? <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a> auf <a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>.',
       qs2_t: "2. Veil öffnen und Video wählen",
       qs2_p_html:
         "Wähle eine <code>.mp4</code>-, <code>.mkv</code>-, <code>.mov</code>- oder <code>.wmv</code>-Datei auf deinem PC. Wiedergabe startet sofort.",
@@ -904,7 +904,7 @@
       gain_col: "Was du gewinnst",
       gain1_t: "4,27 MB im Leerlauf",
       gain1_p: "Working Set sinkt um 95,9x und VRAM um 9,3x bei maximierten Fenstern.",
-      gain2_t: "Eine 454-KB-Datei",
+      gain2_t: "Eine 606-KB-Datei",
       gain2_p_html:
         "Mit <code>+crt-static</code> gebaut: kein Installer, kein .NET, keine <code>VCRUNTIME140.dll</code>.",
       gain3_t: "239 ms Kaltstart",
@@ -1009,7 +1009,7 @@
       hero_lead:
         "お持ちの動画を Windows 向けの滑らかな 4K ライブ壁紙に。ゲーム、ブラウザ、フルスクリーンアプリを開いた瞬間に Veil が自動一時停止し、メモリ・GPU・バッテリーを解放します。",
       cta_store: "Microsoft Store から入手",
-      cta_portable: "ポータブル veil.exe (454 KB)",
+      cta_portable: "ポータブル veil.exe (606 KB)",
       cta_hood: "技術仕様を見る →",
       meta_signed: "Microsoft 署名済み · SmartScreen 警告なし",
       meta_arch: "Windows 10/11 (x64 & x86)",
@@ -1032,7 +1032,7 @@
       feat_sub: "重さやバックグラウンド常駐、バッテリー消費なしでライブ壁紙を楽しめます。",
       feat1_title: "ゲームや作業中に自動停止",
       feat1_p: "ウィンドウが画面を覆った瞬間にスリープし、高い FPS と静かなファンを維持します。",
-      feat2_title: "わずか 454 KB の単一ファイル",
+      feat2_title: "わずか 606 KB の単一ファイル",
       feat2_p: "肥大化したインストーラーや常駐アップデーター、内蔵ブラウザは不要。ダブルクリックですぐ起動します。",
       feat3_title: "トレイから静かに操作",
       feat3_p_html:
@@ -1043,7 +1043,7 @@
       qs_sub: "PC 内の動画を選ぶだけで、残りは Veil にお任せ。",
       qs1_t: "1. Microsoft Store からインストール (推奨)",
       qs1_p_html:
-        '<a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store の Veil Live Wallpaper</a> を取得 — Microsoft 署名済みで SmartScreen 警告なし・自動更新対応。ポータブル版は <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a> (<a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>) から入手できます。',
+        '<a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store の Veil Live Wallpaper</a> を取得 — Microsoft 署名済みで SmartScreen 警告なし・自動更新対応。ポータブル版は <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a> (<a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>) から入手できます。',
       qs2_t: "2. Veil を開いて動画を選択",
       qs2_p_html:
         "PC 内の <code>.mp4</code>、<code>.mkv</code>、<code>.mov</code>、<code>.wmv</code> を選ぶと即座に再生が始まります。",
@@ -1097,7 +1097,7 @@
       gain_col: "得られるメリット",
       gain1_t: "待機時 4.27 MB",
       gain1_p: "ウィンドウ最大化時に Working Set を 95.9x、VRAM を 9.3x 削減。",
-      gain2_t: "454 KB 単体バイナリ",
+      gain2_t: "606 KB 単体バイナリ",
       gain2_p_html: "<code>+crt-static</code> リンクにより .NET も <code>VCRUNTIME140.dll</code> も不要。",
       gain3_t: "239 ms の高速起動",
       gain3_p: "4K 再生時の GPU 3D エンジン使用率もシェーダー方式の約半分。",
@@ -1195,7 +1195,7 @@
       hero_lead:
         "将任意本地视频变成流畅的 Windows 4K 动态壁纸。当你打开游戏、浏览器或全屏应用时，Veil 会自动暂停 — 释放内存、GPU 与电量，直到桌面重新可见。",
       cta_store: "前往 Microsoft Store 下载",
-      cta_portable: "便携版 veil.exe (454 KB)",
+      cta_portable: "便携版 veil.exe (606 KB)",
       cta_hood: "查看底层架构 →",
       meta_signed: "Microsoft 官方签名 · 0 SmartScreen 警告",
       meta_arch: "Windows 10/11 (x64 & x86)",
@@ -1218,7 +1218,7 @@
       feat_sub: "拥有动态壁纸的一切体验 — 没有卡顿、后台冗余或电池焦虑。",
       feat1_title: "游戏或工作时自动暂停",
       feat1_p: "只要窗口遮盖桌面立即进入休眠，保持高帧率与低风扇噪音。",
-      feat2_title: "仅 454 KB 的单文件",
+      feat2_title: "仅 606 KB 的单文件",
       feat2_p: "无需臃肿安装包，无后台更新器，无内置浏览器，双击即可运行。",
       feat3_title: "安静的系统托盘控制",
       feat3_p_html:
@@ -1229,7 +1229,7 @@
       qs_sub: "选择电脑上的任意视频，其余交给 Veil。",
       qs1_t: "1. 从 Microsoft Store 安装 (推荐)",
       qs1_p_html:
-        '前往 <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store 获取 Veil Live Wallpaper</a> — Microsoft 官方签名，零 SmartScreen 提示且支持自动更新。需要绿色版？下载 <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.0/veil.exe">veil.exe (454 KB)</a>（<a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Release v0.1.0</a>）。',
+        '前往 <a href="https://apps.microsoft.com/detail/9PPDXZKHJGNN" target="_blank" rel="noopener noreferrer">Microsoft Store 获取 Veil Live Wallpaper</a> — Microsoft 官方签名，零 SmartScreen 提示且支持自动更新。需要绿色版？下载 <a href="https://github.com/mikehathsin/veil/releases/download/v0.1.2/veil.exe">veil.exe (606 KB)</a>（<a href="https://github.com/mikehathsin/veil/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Release v0.1.2</a>）。',
       qs2_t: "2. 打开 Veil 并选择视频",
       qs2_p_html:
         "选择电脑中的任意 <code>.mp4</code>、<code>.mkv</code>、<code>.mov</code> 或 <code>.wmv</code>，壁纸立即开始播放。",
@@ -1283,7 +1283,7 @@
       gain_col: "你将获得",
       gain1_t: "待机仅 4.27 MB",
       gain1_p: "窗口最大化时工作集内存降低 95.9 倍，显存降低 9.3 倍。",
-      gain2_t: "454 KB 静态单文件",
+      gain2_t: "606 KB 静态单文件",
       gain2_p_html: "启用 <code>+crt-static</code>：无安装程序、无 .NET、无 <code>VCRUNTIME140.dll</code>。",
       gain3_t: "239 ms 极速首帧",
       gain3_p: "4K 播放时 GPU 3D 引擎占用仅为着色器播放器的一半。",
